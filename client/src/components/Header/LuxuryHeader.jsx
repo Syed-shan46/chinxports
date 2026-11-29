@@ -1,15 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Heart, ShoppingBag, Menu, X, ArrowRight, TrendingUp } from 'lucide-react';
+import { Search, Heart, ShoppingBag, Menu, X, ArrowRight, TrendingUp, User, ChevronDown, LogOut, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 
 const LuxuryHeader = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const { setIsDrawerOpen, cart, setIsPartnerModalOpen } = useCart();
+    const { user, logout } = useAuth();
+    const accountMenuRef = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -27,6 +31,20 @@ const LuxuryHeader = () => {
         window.addEventListener('scroll', handleScroll);
         handleScroll();
         return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    useEffect(() => {
+        setAccountMenuOpen(false);
+    }, [location.pathname, location.search]);
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+                setAccountMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
     // Disable body scroll when search is open
@@ -142,6 +160,104 @@ const LuxuryHeader = () => {
                                     </span>
                                 )}
                             </button>
+
+                            {/* Account / Login */}
+                            {user ? (
+                                <div className="relative" ref={accountMenuRef}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setAccountMenuOpen((prev) => !prev)}
+                                        className={`flex items-center gap-2 py-1 pl-1.5 pr-2.5 rounded-full border transition-all duration-300 ${
+                                            isScrolled || isLightPage
+                                                ? 'border-black/10 text-matte-black hover:border-primary-gold'
+                                                : 'border-white/20 text-soft-white hover:border-primary-gold'
+                                        }`}
+                                        aria-label="Account Menu"
+                                    >
+                                        {user.avatar ? (
+                                            <img
+                                                src={user.avatar}
+                                                alt={user.name || 'Account'}
+                                                className="w-6 h-6 rounded-full object-cover border border-primary-gold/40"
+                                            />
+                                        ) : (
+                                            <span className="w-6 h-6 rounded-full bg-primary-gold/20 text-primary-gold text-[10px] font-bold flex items-center justify-center">
+                                                {(user.name || user.email || 'U').charAt(0).toUpperCase()}
+                                            </span>
+                                        )}
+                                        <span className="hidden sm:flex flex-col text-left leading-tight max-w-[120px]">
+                                            <span className="text-[10px] font-bold uppercase tracking-wider truncate">
+                                                {user.name || user.email?.split('@')[0] || 'Account'}
+                                            </span>
+                                        </span>
+                                        <ChevronDown size={13} className={`transition-transform duration-200 ${accountMenuOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+
+                                    {accountMenuOpen && (
+                                        <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-black/[0.06] rounded-2xl shadow-2xl py-2 z-[120]">
+                                            <div className="px-4 py-3 border-b border-black/5 space-y-0.5">
+                                                <p className="text-xs font-bold text-matte-black truncate">{user.name || 'Wholesale Partner'}</p>
+                                                <p className="text-[11px] text-charcoal/60 truncate">{user.email}</p>
+                                                {(user.businessName || user.phone) && (
+                                                    <p className="text-[10px] text-primary-gold font-medium truncate pt-0.5">
+                                                        {[user.businessName, user.phone].filter(Boolean).join(' • ')}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <Link
+                                                to="/account"
+                                                onClick={() => setAccountMenuOpen(false)}
+                                                className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-matte-black hover:bg-off-white hover:text-primary-gold transition-colors"
+                                            >
+                                                <User size={14} />
+                                                My Profile
+                                            </Link>
+                                            <Link
+                                                to="/account?tab=orders"
+                                                onClick={() => setAccountMenuOpen(false)}
+                                                className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-matte-black hover:bg-off-white hover:text-primary-gold transition-colors"
+                                            >
+                                                <Package size={14} />
+                                                Order History
+                                            </Link>
+                                            <Link
+                                                to="/cart"
+                                                onClick={() => setAccountMenuOpen(false)}
+                                                className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-matte-black hover:bg-off-white hover:text-primary-gold transition-colors"
+                                            >
+                                                <ShoppingBag size={14} />
+                                                My Cart {cart.length > 0 ? `(${cart.length})` : ''}
+                                            </Link>
+                                            <div className="border-t border-black/5 mt-1 pt-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setAccountMenuOpen(false);
+                                                        logout();
+                                                    }}
+                                                    className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors text-left"
+                                                >
+                                                    <LogOut size={14} />
+                                                    Sign Out
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <Link
+                                    to="/account"
+                                    className={`flex items-center gap-1.5 hover:text-primary-gold transition-all duration-300 ${
+                                        isScrolled || isLightPage ? 'text-matte-black/80' : 'text-soft-white/80'
+                                    }`}
+                                    aria-label="Login"
+                                >
+                                    <User size={20} strokeWidth={1.3} />
+                                    <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-[0.2em]">
+                                        Login
+                                    </span>
+                                </Link>
+                            )}
                         </div>
                         
                         <Link 
@@ -274,8 +390,54 @@ const LuxuryHeader = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.5 }}
-                                className="mt-auto pb-12"
+                                className="mt-auto pb-12 space-y-3"
                             >
+                                {user ? (
+                                    <div className="p-4 rounded-2xl bg-off-white border border-black/5 space-y-3">
+                                        <div className="flex items-center gap-3">
+                                            {user.avatar ? (
+                                                <img src={user.avatar} alt={user.name || 'User'} className="w-10 h-10 rounded-full object-cover border border-primary-gold/40" />
+                                            ) : (
+                                                <span className="w-10 h-10 rounded-full bg-primary-gold/20 text-primary-gold text-sm font-bold flex items-center justify-center">
+                                                    {(user.name || user.email || 'U').charAt(0).toUpperCase()}
+                                                </span>
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-sm font-bold text-matte-black truncate">{user.name || 'Wholesale Partner'}</p>
+                                                <p className="text-xs text-charcoal/60 truncate">{user.email}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <Link
+                                                to="/account"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="flex-1 py-2.5 rounded-full bg-matte-black text-white text-center text-[10px] font-bold uppercase tracking-widest"
+                                            >
+                                                My Profile
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setMobileMenuOpen(false);
+                                                    logout();
+                                                }}
+                                                className="px-5 py-2.5 rounded-full border border-red-200 text-red-600 text-[10px] font-bold uppercase tracking-widest"
+                                            >
+                                                Sign Out
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <Link
+                                        to="/account"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="w-full h-12 border border-black/15 text-matte-black rounded-full flex items-center justify-center gap-2 text-xs font-bold tracking-widest uppercase hover:border-matte-black transition-all"
+                                    >
+                                        <User size={16} />
+                                        <span>Login / Sign Up</span>
+                                    </Link>
+                                )}
+
                                 <Link 
                                     to="/become-a-distributor"
                                     onClick={() => setMobileMenuOpen(false)}

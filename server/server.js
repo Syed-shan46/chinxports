@@ -6,7 +6,7 @@ const session = require("express-session");
 const path = require('path');
 
 // Load environment variables from parent directory or server directory fallback
-dotenv.config({ path: path.resolve(__dirname, '../chinxports.env') });
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config();
 
 const connectDB = require('./db');
@@ -20,6 +20,8 @@ const excelRoutes = require("./routes/excelRoutes");
 const bulkUploadRoutes = require("./routes/bulkUploadRoutes");
 const rateRoutes = require('./routes/rateRoutes');
 const mailRoutes = require('./routes/mailRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 // ✅ Define CORS options with dynamic origin matching for local network flexibility
 const corsOptions = {
@@ -85,6 +87,8 @@ app.use('/api/cart', cartRoutes);
 app.use("/api/excel", excelRoutes);
 app.use("/api/rate", rateRoutes);
 app.use('/api', mailRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/auth', authRoutes);
 app.use("/excel", express.static("public/excel"));
 app.use("/uploads", express.static("uploads"));
 

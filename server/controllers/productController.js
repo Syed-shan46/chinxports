@@ -9,8 +9,8 @@ const GOLD_CAT_ID = '69c36d19eab4f288c1d04248'; // Now Premium 18k Gold (formerl
 
 module.exports.getAllProducts = async (req, res) => {
   try {
-    const { mainCategory, subCategory } = req.query;
-    console.log("getAllProducts query:", { mainCategory, subCategory });
+    const { mainCategory, subCategory, category } = req.query;
+    console.log("getAllProducts query:", { mainCategory, subCategory, category });
 
     const xuping = await MainCategory.findOne({ name: { $regex: /^xuping$/i } });
     const productsQuery = {};
@@ -22,6 +22,11 @@ module.exports.getAllProducts = async (req, res) => {
 
     if (subCategory) {
       productsQuery.subCategory = new mongoose.Types.ObjectId(subCategory);
+    } else if (category && category !== "All Collections") {
+      const matchedSub = await SubCategory.findOne({ name: { $regex: new RegExp(`^${category}$`, "i") } });
+      if (matchedSub) {
+        productsQuery.subCategory = matchedSub._id;
+      }
     }
     
     console.log("Generated match query:", productsQuery);
@@ -60,19 +65,29 @@ module.exports.getAllProducts = async (req, res) => {
       { path: 'subCategory', select: 'name' }
     ]);
 
-    // All products
-    // If no mainCategory was specified, we only show GOLD by default
-    // If specifically filtered, we show the filtered ones
-    const limit = req.query.limit || 20;
+    // Enhanced Paginated Products
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.max(1, parseInt(req.query.limit) || 10);
+    const skip = (page - 1) * limit;
+
+    const total = await Product.countDocuments(productsQuery);
+    const totalPages = Math.ceil(total / limit);
+    const hasMore = page < totalPages;
     
     const products = await Product.find(productsQuery)
       .populate('mainCategory', 'name')
       .populate('subCategory', 'name')
       .sort({ createdAt: -1 })
-      .limit(Number(limit));
+      .skip(skip)
+      .limit(limit);
 
     return res.json({
       products,
+      page,
+      limit,
+      total,
+      totalPages,
+      hasMore,
       handpickedProducts: populatedHandpicked,
       specialProducts: populatedSpecial,
       trendingProducts: populatedTrending
@@ -83,7 +98,6 @@ module.exports.getAllProducts = async (req, res) => {
     res.status(500).send("Server error");
   }
 };
-
 
 module.exports.getHandpickedProducts = async (req, res) => {
   try {

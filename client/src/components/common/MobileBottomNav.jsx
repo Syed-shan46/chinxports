@@ -1,10 +1,12 @@
 import { Link, useLocation } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 import "./MobileBottomNav.css";
 
 export default function MobileBottomNav() {
   const location = useLocation();
   const { cart } = useCart();
+  const { user } = useAuth();
 
   // Hide bottom nav on product details page
   if (location.pathname.startsWith("/products/product-details/")) {
@@ -30,8 +32,8 @@ export default function MobileBottomNav() {
     },
     {
       path: "/account",
-      icon: "bi-person-fill",
-      label: "Account"
+      icon: user ? "bi-person-fill" : "bi-box-arrow-in-right",
+      label: user ? "Account" : "Login"
     }
   ];
 

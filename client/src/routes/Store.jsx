@@ -67,9 +67,9 @@ export default function Store() {
           .filter(c => allowedIds.includes(c._id))
           .map(c => {
              let formattedName = c.name;
-             if (c._id === '69c3a9a610f636c152943709') formattedName = "18k Gold Plated";
+             if (c._id === '69c3a9a610f636c152943709') formattedName = "18k";
              else if (c._id === '6926fcfd1d552abbe3a6c307') formattedName = "316L Stainless Steel";
-             else if (c._id === '69c36d19eab4f288c1d04248') formattedName = "Premium 18k Gold";
+             else if (c._id === '69c36d19eab4f288c1d04248') formattedName = "18k PVD";
              return {
                ...c,
                name: formattedName,

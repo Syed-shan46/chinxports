@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { BASE_URL } from "../../config";
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 import { getSafeImageUrl } from "../../utils/imageUtils";
 
 export default function Header() {
   const { cart } = useCart();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [openCategoryId, setOpenCategoryId] = useState(null);
   const [categories, setCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -17,6 +20,7 @@ export default function Header() {
 
   const searchInputRef = useRef(null);
   const searchDropdownRef = useRef(null);
+  const accountMenuRef = useRef(null);
 
   const toggleCategory = (id) => {
     setOpenCategoryId(prev => (prev === id ? null : id));
@@ -31,6 +35,20 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
+    setIsAccountMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     async function loadCategories() {
       try {
@@ -42,9 +60,9 @@ export default function Header() {
           .filter(c => allowedIds.includes(c._id))
           .map(c => {
              let formattedName = c.name;
-             if (c._id === '69c3a9a610f636c152943709') formattedName = "18k Gold Plated";
+             if (c._id === '69c3a9a610f636c152943709') formattedName = "18k";
              else if (c._id === '6926fcfd1d552abbe3a6c307') formattedName = "316L Stainless Steel";
-             else if (c._id === '69c36d19eab4f288c1d04248') formattedName = "Premium 18k Gold";
+             else if (c._id === '69c36d19eab4f288c1d04248') formattedName = "18k PVD";
              return {
                ...c,
                name: formattedName,
@@ -152,6 +170,97 @@ export default function Header() {
               >
                 <i className={`bi ${isSearchOpen ? "bi-x-lg" : "bi-search"} text-lg`}></i>
               </button>
+
+              {/* Account / Login */}
+              {user ? (
+                <div className="relative" ref={accountMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                    className="flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full hover:bg-black/5 text-charcoal hover:text-primary-gold transition-all border border-black/[0.06]"
+                  >
+                    {user.avatar ? (
+                      <img
+                        src={user.avatar}
+                        alt={user.name || "Account"}
+                        className="w-7 h-7 rounded-full object-cover border border-primary-gold/40"
+                      />
+                    ) : (
+                      <span className="w-7 h-7 rounded-full bg-primary-gold/15 text-primary-gold text-xs font-bold flex items-center justify-center border border-primary-gold/30">
+                        {(user.name || user.email || "U").charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="hidden sm:flex flex-col text-left leading-tight max-w-[140px]">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.12em] truncate">
+                        {user.name || user.email?.split("@")[0] || "Account"}
+                      </span>
+                      <span className="text-[9px] text-charcoal/50 font-medium truncate">
+                        {user.email}
+                      </span>
+                    </span>
+                    <i className={`bi bi-chevron-down text-[10px] transition-transform duration-200 ${isAccountMenuOpen ? "rotate-180" : ""}`}></i>
+                  </button>
+
+                  {isAccountMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-black/[0.06] rounded-2xl shadow-2xl py-2 z-50">
+                      <div className="px-4 py-3 border-b border-black/5 space-y-0.5">
+                        <p className="text-xs font-bold text-deep-black truncate">{user.name || "Wholesale Partner"}</p>
+                        <p className="text-[11px] text-charcoal/60 truncate">{user.email}</p>
+                        {(user.businessName || user.phone) && (
+                          <p className="text-[10px] text-primary-gold font-medium truncate pt-0.5">
+                            {[user.businessName, user.phone].filter(Boolean).join(" • ")}
+                          </p>
+                        )}
+                      </div>
+                      <Link
+                        to="/account"
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-charcoal hover:bg-off-white hover:text-primary-gold transition-colors"
+                      >
+                        <i className="bi bi-person text-sm"></i>
+                        My Profile
+                      </Link>
+                      <Link
+                        to="/account?tab=orders"
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-charcoal hover:bg-off-white hover:text-primary-gold transition-colors"
+                      >
+                        <i className="bi bi-bag-check text-sm"></i>
+                        Order History
+                      </Link>
+                      <Link
+                        to="/cart"
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-charcoal hover:bg-off-white hover:text-primary-gold transition-colors"
+                      >
+                        <i className="bi bi-handbag text-sm"></i>
+                        My Cart {cart.length > 0 ? `(${cart.length})` : ""}
+                      </Link>
+                      <div className="border-t border-black/5 mt-1 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAccountMenuOpen(false);
+                            logout();
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors text-left"
+                        >
+                          <i className="bi bi-box-arrow-right text-sm"></i>
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  to="/account"
+                  title="Sign In"
+                  className="flex items-center gap-2 h-10 px-3 rounded-full hover:bg-black/5 text-charcoal hover:text-primary-gold transition-all border border-black/[0.06]"
+                >
+                  <i className="bi bi-person-circle text-lg"></i>
+                  <span className="hidden sm:inline text-[11px] font-bold uppercase tracking-[0.2em]">
+                    Login
+                  </span>
+                </Link>
+              )}
 
               {/* Cart */}
               <Link
@@ -325,10 +434,11 @@ export default function Header() {
                 </div>
               ))}
 
-              {["Store", "About", "Contact", "Account"].map((item) => (
+              {["Store", "About", "Contact"].map((item) => (
                 <NavLink
                   key={item}
                   to={item === "Home" ? "/" : `/${item.toLowerCase()}`}
+                  onClick={() => setIsMenuOpen(false)}
                   className={({ isActive }) =>
                     `text-lg font-display transition-all duration-300 flex items-center justify-between ${isActive && (item !== 'Store' || !location.search) ? "text-primary-gold italic pl-2 border-l-2 border-primary-gold" : "text-charcoal pl-0 border-l-0 border-transparent"
                     }`
@@ -338,6 +448,62 @@ export default function Header() {
                   <i className="bi bi-arrow-right text-xs opacity-30"></i>
                 </NavLink>
               ))}
+
+              {/* Mobile Drawer Account / Login Section */}
+              <div className="pt-4 border-t border-black/5">
+                {user ? (
+                  <div className="space-y-3 bg-off-white p-4 rounded-xl border border-black/[0.04]">
+                    <div className="flex items-center gap-3">
+                      {user.avatar ? (
+                        <img
+                          src={user.avatar}
+                          alt={user.name || "Account"}
+                          className="w-10 h-10 rounded-full object-cover border border-primary-gold/40"
+                        />
+                      ) : (
+                        <span className="w-10 h-10 rounded-full bg-primary-gold/15 text-primary-gold text-sm font-bold flex items-center justify-center border border-primary-gold/30">
+                          {(user.name || user.email || "U").charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-deep-black truncate">{user.name || "Wholesale Partner"}</p>
+                        <p className="text-[11px] text-charcoal/60 truncate">{user.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 pt-1">
+                      <Link
+                        to="/account"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex-1 text-center py-2 rounded-full bg-black text-white text-[10px] font-bold uppercase tracking-widest"
+                      >
+                        My Profile
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMenuOpen(false);
+                          logout();
+                        }}
+                        className="px-4 py-2 rounded-full border border-red-200 text-red-600 text-[10px] font-bold uppercase tracking-widest"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <Link
+                    to="/account"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="text-lg font-display text-charcoal hover:text-primary-gold transition-all flex items-center justify-between"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <i className="bi bi-box-arrow-in-right text-primary-gold"></i>
+                      Login / Sign Up
+                    </span>
+                    <i className="bi bi-arrow-right text-xs opacity-30"></i>
+                  </Link>
+                )}
+              </div>
             </nav>
 
             {/* Quick CTAs */}

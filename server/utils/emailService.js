@@ -10,17 +10,17 @@ const transporter = nodemailer.createTransport({
     }
 });
 
-async function sendOrderEmail(subject, html, attachments = []) {
+async function sendEmail(to, subject, html, attachments = []) {
     try {
         await transporter.sendMail({
             from: `"ChinaXports" <${process.env.EMAIL_USER}>`,
-            to: process.env.RECEIVE_ORDER_EMAIL,   // your company email
+            to,
             subject,
             html,
             attachments
         });
 
-        console.log("✔ Order email sent");
+        console.log(`✔ Email sent to ${to}`);
         return true;
     } catch (err) {
         console.log("❌ Email error:", err);
@@ -28,4 +28,8 @@ async function sendOrderEmail(subject, html, attachments = []) {
     }
 }
 
-module.exports = { sendOrderEmail };
+async function sendOrderEmail(subject, html, attachments = []) {
+    return sendEmail(process.env.RECEIVE_ORDER_EMAIL, subject, html, attachments);
+}
+
+module.exports = { sendOrderEmail, sendEmail };

@@ -21,8 +21,8 @@ const ProductSchema = new mongoose.Schema({
   },
   minQty: {
     type: Number,
-    min: 12,
-    default: 12,
+    min: 1,
+    default: 1,
   },
   keywords: [
     {

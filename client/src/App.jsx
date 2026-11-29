@@ -15,6 +15,7 @@ import BulkUpload from './routes/BulkUpload';
 import ProductUpload from './routes/UploadProduct';
 import AdminLogin from './routes/AdminLogin';
 import { AdminProvider } from './context/AdminContext';
+import { AuthProvider } from './context/AuthContext';
 import PrivateRoute from './components/PrivateRoute/PrivateRoute';
 import Popup from './components/Popup';
 import Cart from "./routes/Cart";
@@ -50,6 +51,7 @@ function App() {
     }, []);
 
     return (
+        <AuthProvider>
         <AdminProvider>
             <AnimatePresence mode="wait">
                 {isLoading && <Preloader />}
@@ -91,6 +93,7 @@ function App() {
                 </MainLayout>
             </BrowserRouter>
         </AdminProvider>
+        </AuthProvider>
     );
 }
 

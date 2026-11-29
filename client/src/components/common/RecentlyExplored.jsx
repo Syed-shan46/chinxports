@@ -70,7 +70,7 @@ export default function RecentlyExplored() {
                   {/* Top Luxury Pill */}
                   <div className="absolute top-4 left-4 z-10">
                     <span className="px-2.5 py-1 bg-white/80 backdrop-blur-md border border-black/[0.03] text-[7px] font-bold text-charcoal/60 rounded-full tracking-widest uppercase">
-                      MOQ {product.minQty || 12}
+                      MOQ 1
                     </span>
                   </div>
 

@@ -27,6 +27,7 @@
     "multer-storage-cloudinary": "^4.0.0",
     "nodemailer": "^7.0.11",
     "openai": "^6.9.1",
+    "razorpay": "^2.9.8",
     "react-cropper": "^2.3.3"
   },
   "devDependencies": {

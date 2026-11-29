@@ -45,7 +45,7 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
         setIsAdding(true);
 
         setTimeout(() => {
-            add(product, product.minQty || 12, priceINR);
+            add(product, 1, priceINR);
             setIsAdding(false);
             setShowSuccess(true);
 
@@ -128,7 +128,7 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
                           : "Premium Collection"}
                     </span>
                     <span className="text-[7px] font-bold text-primary-gold px-2 py-0.5 border border-primary-gold/20 rounded-full uppercase tracking-widest shrink-0 whitespace-nowrap">
-                        MOQ {product.minQty || 12}
+                        MOQ 1
                     </span>
                 </div>
 

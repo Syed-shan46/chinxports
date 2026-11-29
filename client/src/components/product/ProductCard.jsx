@@ -69,7 +69,7 @@ export default function ProductCard({ product, colLg = 3, col = 4, cartBtnPdg, s
               if (isInCart) {
                 removeItem(product._id);     // toggle remove
               } else {
-                add(product, product.minQty || 6, priceINR);
+                add(product, 1, priceINR);
               }
             }}
           >

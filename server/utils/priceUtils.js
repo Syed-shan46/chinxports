@@ -1,5 +1,5 @@
-const RMB_RATE = 14.7;
-const MULTIPLIER = 1.25;
+const RMB_RATE = 1;
+const MULTIPLIER = 1;
 
 function convertToINR(price) {
   const cp = parseFloat(price);

@@ -28,7 +28,7 @@ const CartDrawer = () => {
         };
     }, [isDrawerOpen]);
 
-    const MIN_PURCHASE = 20000;
+    const MIN_PURCHASE = 0;
     const subtotal = cart.reduce((acc, item) => acc + (item.price * (item.quantity || 0)), 0);
     const progress = Math.min(100, (subtotal / MIN_PURCHASE) * 100);
     const remaining = Math.max(0, MIN_PURCHASE - subtotal);
@@ -65,7 +65,7 @@ const CartDrawer = () => {
 
     const handleAddAddon = (product) => {
         const priceINR = convertToINR(product.price);
-        add(product, product.minQty || 12, priceINR);
+        add(product, 1, priceINR);
     };
 
     return (
@@ -152,9 +152,9 @@ const CartDrawer = () => {
                                                     </div>
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center bg-black/[0.03] rounded-full p-0.5 border border-black/[0.05]">
-                                                            <button onClick={() => update(item.productId, Math.max(item.minQty || 12, item.quantity - (item.minQty || 12)))} className="w-6 h-6 flex items-center justify-center hover:bg-white rounded-full transition-all"><Minus size={8} /></button>
+                                                            <button onClick={() => update(item.productId, Math.max(1, item.quantity - 1))} className="w-6 h-6 flex items-center justify-center hover:bg-white rounded-full transition-all"><Minus size={8} /></button>
                                                             <span className="text-[9px] font-bold w-6 text-center">{item.quantity}</span>
-                                                            <button onClick={() => update(item.productId, item.quantity + (item.minQty || 12))} className="w-6 h-6 flex items-center justify-center hover:bg-white rounded-full transition-all"><Plus size={8} /></button>
+                                                            <button onClick={() => update(item.productId, item.quantity + 1)} className="w-6 h-6 flex items-center justify-center hover:bg-white rounded-full transition-all"><Plus size={8} /></button>
                                                         </div>
                                                         <button onClick={() => removeItem(item.productId)} className="text-[8px] font-bold text-red-400 uppercase tracking-widest">Remove</button>
                                                     </div>

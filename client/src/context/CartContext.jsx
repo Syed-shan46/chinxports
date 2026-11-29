@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { BASE_URL } from "../config";
+import { convertToINR } from "../utils/priceUtils";
 
 
 const CartContext = createContext();
@@ -24,6 +26,37 @@ export function CartProvider({ children }) {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
+  // Sync cart item prices with latest product pricing on mount
+  useEffect(() => {
+    if (cart.length === 0) return;
+    let cancelled = false;
+
+    Promise.all(
+      cart.map(async (item) => {
+        try {
+          const res = await fetch(`${BASE_URL}/api/products/${item.productId}`);
+          if (!res.ok) return item;
+          const data = await res.json();
+          const product = data.product || data;
+          if (product && product.price !== undefined) {
+            return { ...item, price: convertToINR(product.price) };
+          }
+        } catch {
+          // keep existing item on network error
+        }
+        return item;
+      })
+    ).then((updatedCart) => {
+      if (cancelled) return;
+      const changed = updatedCart.some((u, idx) => u.price !== cart[idx]?.price);
+      if (changed) setCart(updatedCart);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Add item
   const add = (product, quantity, price) => {
     const productCatId = product.mainCategory?._id || product.mainCategory;
@@ -45,7 +78,7 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((item) =>
           item.productId === product._id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: item.quantity + quantity, price }
             : item
         );
       } else {
@@ -58,7 +91,7 @@ export function CartProvider({ children }) {
             price: price,
             quantity: quantity,
             mainCategory: productCatId, // Store mapping for logic
-            minQty: product.minQty || 12
+            minQty: 1
           },
         ];
       }
@@ -83,7 +116,7 @@ export function CartProvider({ children }) {
       price: price,
       quantity: quantity,
       mainCategory: mainCategory,
-      minQty: product.minQty || 12
+      minQty: 1
     }]);
     setShowReplaceModal(false);
     setPendingItem(null);
