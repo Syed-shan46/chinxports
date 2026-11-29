@@ -33,37 +33,24 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
     const activeBadge = premiumBadges[badgeIndex];
     const activeMsg = wholesaleMsgs[msgIndex];
 
-    const handleCartClick = async (e) => {
+    const handleCartClick = (e) => {
         e.preventDefault();
         e.stopPropagation();
 
-        if (isInCart) {
-            setIsDrawerOpen(true);
-            return;
-        }
-
-        setIsAdding(true);
-
-        setTimeout(() => {
+        if (!isInCart) {
             add(product, 1, priceINR);
-            setIsAdding(false);
-            setShowSuccess(true);
-
-            setTimeout(() => {
-                setShowSuccess(false);
-                setIsDrawerOpen(true);
-            }, 1200);
-        }, 1000);
+        }
+        setIsDrawerOpen(true);
     };
 
     return (
-        <div className={`group relative flex flex-col h-full transition-all duration-700 ease-[cubic-bezier(0.2,0,0,1)] 
-            ${darkTheme ? 'bg-transparent' : 'bg-white'}`}>
+        <div className={`group relative flex flex-col h-full transition-all duration-700 ease-[cubic-bezier(0.2,0,0,1)] rounded-2xl p-2 sm:p-2.5 border
+            ${darkTheme ? 'bg-transparent border-white/10' : 'bg-[#FAF8F4] border-[#171717]/[0.06] hover:border-[#B69A65]/40 hover:shadow-[0_18px_40px_rgba(23,23,23,0.06)]'}`}>
             {/* Image Section */}
             <Link
                 to={`/products/product-details/${product._id}`}
-                className={`relative aspect-square block overflow-hidden rounded-[20px] 
-                    ${darkTheme ? 'bg-[#171717] border border-white/5' : 'bg-off-white'}`}
+                className={`relative aspect-square block overflow-hidden rounded-xl 
+                    ${darkTheme ? 'bg-[#171717] border border-white/5' : 'bg-[#F0EBE3]'}`}
             >
                 <img
                     src={getSafeImageUrl(product.imageUrl)}
@@ -142,11 +129,14 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
                     </h3>
                 </Link>
 
-                {/* Bottom Row - Standardized Add Action */}
-                <div className={`mt-auto pt-3 flex items-center justify-between border-t ${darkTheme ? 'border-white/5' : 'border-black/[0.03]'}`}>
-                    <div className="flex flex-col">
-                        <span className={`text-[12px] font-bold ${darkTheme ? 'text-white' : 'text-matte-black'}`}>
+                {/* Bottom Row - Minimal Price + Solid Black Pill CTA */}
+                <div className="mt-auto pt-2.5 space-y-2.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                        <span className={`text-[13px] font-bold ${darkTheme ? 'text-white' : 'text-[#171717]'}`}>
                             {!product.price ? "Inquiry" : `₹${priceINR.toLocaleString()}`}
+                        </span>
+                        <span className={`text-[10px] ${darkTheme ? 'text-white/50' : 'text-[#171717]/45'}`}>
+                            (MOQ 1)
                         </span>
                     </div>
 
@@ -154,14 +144,14 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
                         onClick={handleCartClick}
                         disabled={isAdding || showSuccess}
                         className={`
-                            relative w-24 h-8 flex items-center justify-center rounded-full border-[1px] transition-all duration-500
+                            w-full h-9 flex items-center justify-center rounded-full transition-all duration-300 text-[10px] font-bold uppercase tracking-[0.18em]
                             ${(isAdding || showSuccess)
-                                ? 'bg-primary-gold border-primary-gold text-white cursor-wait' 
+                                ? 'bg-[#B69A65] text-white cursor-wait'
                                 : isInCart
-                                    ? darkTheme ? 'bg-white border-white text-black' : 'bg-matte-black border-matte-black text-soft-white'
-                                    : darkTheme 
-                                        ? 'bg-transparent border-white/10 text-white hover:bg-white hover:text-black' 
-                                        : 'bg-transparent border-matte-black text-matte-black hover:bg-matte-black hover:text-soft-white'
+                                    ? 'bg-[#B69A65] text-[#171717]'
+                                    : darkTheme
+                                        ? 'bg-white text-[#171717] hover:bg-[#B69A65]'
+                                        : 'bg-[#171717] text-white hover:bg-[#B69A65] hover:text-[#171717]'
                             }
                         `}
                     >
@@ -176,21 +166,22 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
                                     <Loader2 size={14} className="animate-spin" />
                                 </motion.div>
                             ) : (showSuccess || isInCart) ? (
-                                <motion.div
+                                <motion.span
                                     key="check-btn"
-                                    initial={{ scale: 0.5, opacity: 0 }}
+                                    initial={{ scale: 0.8, opacity: 0 }}
                                     animate={{ scale: 1, opacity: 1 }}
+                                    className="inline-flex items-center gap-1.5"
                                 >
-                                    <Check size={14} strokeWidth={3} />
-                                </motion.div>
+                                    <Check size={13} strokeWidth={3} />
+                                    Added
+                                </motion.span>
                             ) : (
-                                <motion.span 
+                                <motion.span
                                     key="add-btn"
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    className="text-[8px] font-bold uppercase tracking-[0.2em]"
                                 >
-                                    Add
+                                    Add to Bag
                                 </motion.span>
                             )}
                         </AnimatePresence>

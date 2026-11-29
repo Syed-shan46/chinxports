@@ -14,10 +14,10 @@ import { useCart } from "../context/CartContext";
 export default function MainLayout({ children }) {
   const { isDrawerOpen } = useCart();
 
-  const shouldAnimate = isDrawerOpen && typeof window !== 'undefined' && window.innerWidth < 1024;
+  const shouldAnimate = false;
 
   return (
-    <div className="bg-matte-black min-h-screen overflow-x-hidden relative">
+    <div className="bg-[#171717] min-h-screen overflow-x-hidden relative">
       <LuxuryHeader />
       {/* Optimized Content Wrapper */}
       <motion.div
@@ -30,7 +30,7 @@ export default function MainLayout({ children }) {
           duration: 0.4,
           ease: [0.33, 1, 0.68, 1]
         }}
-        className={`flex flex-col min-h-screen bg-white shadow-2xl relative z-10 ${shouldAnimate ? 'will-change-transform' : ''}`}
+        className={`flex flex-col min-h-screen bg-[#FAF8F4] text-[#171717] shadow-2xl relative z-10 ${shouldAnimate ? 'will-change-transform' : ''}`}
       >
         <main className="flex-grow">
           {children}

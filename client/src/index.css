@@ -7,14 +7,16 @@
     --font-heading: "Inter", sans-serif;
 
     /* Exclusive Master Palette */
-    --color-primary-gold: #C6A769;
-    --color-champagne-gold: #D6BE8A;
-    --color-matte-black: #0B0B0B;
-    --color-deep-black: #0B0B0B;
-    --color-dark-graphite: #1A1A1A;
-    --color-soft-white: #F5F3EE;
-    --color-charcoal: #2A2A2A;
-    --color-off-white: #F9F9F7;
+    --color-primary-gold: #B69A65;
+    --color-champagne-gold: #C9B282;
+    --color-ivory: #FAF8F4;
+    --color-cream: #F0EBE3;
+    --color-matte-black: #171717;
+    --color-deep-black: #171717;
+    --color-dark-graphite: #262626;
+    --color-soft-white: #F0EBE3;
+    --color-charcoal: #171717;
+    --color-off-white: #FAF8F4;
 
     /* Semantic Extensions */
     --animate-float: float 6s ease-in-out infinite;
@@ -38,8 +40,13 @@
 }
 
 @layer base {
+    html {
+        background-color: #FAF8F4;
+        color: #171717;
+        scroll-behavior: smooth;
+    }
     body {
-        @apply font-body bg-off-white text-charcoal antialiased tracking-tight;
+        @apply font-body bg-[#FAF8F4] text-[#171717] antialiased tracking-tight;
     }
 }
 

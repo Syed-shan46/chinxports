@@ -19,7 +19,7 @@ export default function Home() {
   const openPartnerModal = () => setIsPartnerModalOpen(true);
 
   return (
-    <div className="bg-white overflow-x-hidden">
+    <div className="bg-[#FAF8F4] text-[#171717] overflow-x-hidden">
       {/* 01. Hero Banner - The High-Impact Entrance */}
       <LuxuryHero onWholesaleClick={openPartnerModal} />
 

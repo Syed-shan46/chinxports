@@ -148,7 +148,7 @@ const ProductDetails = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center space-y-6 pt-24">
+      <div className="min-h-screen bg-[#FAF8F4] flex flex-col items-center justify-center space-y-6 pt-24">
         <h2 className="font-display text-3xl text-matte-black italic">Collection Not Found</h2>
         <Link to="/store" className="px-8 py-3.5 bg-matte-black text-white text-[11px] font-bold uppercase tracking-[0.2em] rounded-full hover:bg-primary-gold transition-all">
           Return To Vault
@@ -160,7 +160,7 @@ const ProductDetails = () => {
   if (!product) return <ProductDetailsSkeleton />;
 
   return (
-    <main className="min-h-screen bg-white text-matte-black overflow-x-hidden">
+    <main className="min-h-screen bg-[#FAF8F4] text-[#171717] overflow-x-hidden">
       
       {/* Subtle Ambient Accents suitable for Light Theme */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -200,8 +200,8 @@ const ProductDetails = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleThumbnailClick(img, idx)}
-                    className={`relative aspect-square w-16 md:w-20 shrink-0 rounded-2xl overflow-hidden border-2 bg-[#F9F9F9] transition-all duration-500 
-                      ${imageIndex === idx ? "border-primary-gold" : "border-transparent opacity-70 hover:opacity-100"}`}
+                    className={`relative aspect-square w-16 md:w-20 shrink-0 rounded-2xl overflow-hidden border-2 bg-[#F0EBE3] transition-all duration-500 
+                      ${imageIndex === idx ? "border-[#B69A65]" : "border-transparent opacity-70 hover:opacity-100"}`}
                   >
                     <img src={getSafeImageUrl(img)} className="w-full h-full object-cover" alt="" />
                   </motion.button>
@@ -214,7 +214,7 @@ const ProductDetails = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={isLoaded ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: 0.8 }}
-              className="order-1 md:order-2 relative flex-grow aspect-[4/5] lg:aspect-[5/6] bg-[#F7F7F7] rounded-[32px] overflow-hidden border border-black/[0.03] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)] group"
+              className="order-1 md:order-2 relative flex-grow aspect-[4/5] lg:aspect-[5/6] bg-[#F0EBE3] rounded-[28px] overflow-hidden border border-[#171717]/[0.05] shadow-[0_24px_50px_-15px_rgba(23,23,23,0.08)] group"
             >
               <AnimatePresence mode="wait">
                 <motion.img
@@ -377,46 +377,47 @@ const ProductDetails = () => {
               </div>
             </div>
 
-            {/* Light Mode Tabs */}
-            <div className="pt-2">
-              <div className="flex items-center border-b border-black/[0.05] mb-8">
-                {[
-                  { id: 'specs', label: 'Profile' },
-                  { id: 'shipping', label: 'Transit' },
-                  { id: 'wholesale', label: 'B2B Notes' },
-                ].map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative pb-4 flex-1 text-[10px] font-bold uppercase tracking-[0.3em] transition-colors duration-300
-                      ${activeTab === tab.id ? "text-matte-black" : "text-charcoal/30 hover:text-charcoal/60"}`}
-                  >
-                    {tab.label}
-                    {activeTab === tab.id && (
-                      <motion.div layoutId="activeTabLine" className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary-gold" />
+            {/* Expandable Accordions: Product Details & Shipping Info */}
+            <div className="pt-2 divide-y divide-[#171717]/10 border-t border-b border-[#171717]/10">
+              {[
+                { id: 'specs', label: 'Product Details' },
+                { id: 'shipping', label: 'Shipping Info' },
+                { id: 'wholesale', label: 'Wholesale Terms' },
+              ].map(tab => {
+                const isOpen = activeTab === tab.id;
+                return (
+                  <div key={tab.id} className="py-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab(isOpen ? '' : tab.id)}
+                      className="w-full py-3.5 flex items-center justify-between text-left text-sm font-medium text-[#171717] hover:text-[#B69A65] transition-colors"
+                    >
+                      <span>{tab.label}</span>
+                      <span className={`text-xs transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>⌄</span>
+                    </button>
+                    {isOpen && (
+                      <div className="pb-4 text-xs text-[#171717]/70 leading-relaxed">
+                        {tabContent[tab.id]}
+                      </div>
                     )}
-                  </button>
-                ))}
-              </div>
-              
-              <div className="min-h-[120px]">
-                {tabContent[activeTab]}
-              </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Trust Anchor */}
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-black/[0.05]">
-              <div className="text-center space-y-2">
-                <ShieldCheck className="mx-auto text-charcoal/30" size={20} />
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-charcoal/40">Quality Sealed</p>
+            <div className="grid grid-cols-3 gap-4 pt-4">
+              <div className="text-center space-y-1.5">
+                <ShieldCheck className="mx-auto text-[#B69A65]" size={18} />
+                <p className="text-[10px] font-medium text-[#171717]/70">Anti-Tarnish Finish</p>
               </div>
-              <div className="text-center space-y-2">
-                <Plane className="mx-auto text-charcoal/30" size={20} />
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-charcoal/40">Global Freight</p>
+              <div className="text-center space-y-1.5">
+                <Plane className="mx-auto text-[#B69A65]" size={18} />
+                <p className="text-[10px] font-medium text-[#171717]/70">Global Freight</p>
               </div>
-              <div className="text-center space-y-2">
-                <Clock className="mx-auto text-charcoal/30" size={20} />
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-charcoal/40">Fast Turnover</p>
+              <div className="text-center space-y-1.5">
+                <Clock className="mx-auto text-[#B69A65]" size={18} />
+                <p className="text-[10px] font-medium text-[#171717]/70">Premium Quality</p>
               </div>
             </div>
 

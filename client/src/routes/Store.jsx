@@ -236,7 +236,7 @@ export default function Store() {
   };
 
   return (
-    <main className="bg-white min-h-screen pb-20 pt-24 lg:pt-32">
+    <main className="bg-[#FAF8F4] text-[#171717] min-h-screen pb-20 pt-24 lg:pt-32">
       <div className="container mx-auto px-3 lg:px-8">
 
         {/* Breadcrumbs - Cohesive UI */}

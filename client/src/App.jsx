@@ -28,6 +28,11 @@ import Services from "./components/Services/Services";
 import Account from "./routes/Account";
 import MobileBottomNav from "./components/common/MobileBottomNav";
 import BecomeDistributor from "./routes/BecomeDistributor";
+import FAQ from "./routes/FAQ";
+import Shipping from "./routes/Shipping";
+import PrivacyPolicy from "./routes/PrivacyPolicy";
+import Terms from "./routes/Terms";
+import NotFound from "./routes/NotFound";
 
 function App() {
     const [isLoading, setIsLoading] = useState(true);
@@ -87,6 +92,11 @@ function App() {
                         <Route path="/account" element={<Account />} />
                         <Route path="/wechat" element={<WeChat />} />
                         <Route path="/services" element={<Services />} />
+                        <Route path="/faq" element={<FAQ />} />
+                        <Route path="/shipping" element={<Shipping />} />
+                        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                        <Route path="/terms" element={<Terms />} />
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
                     <ScrollToTopButton />
                     {/* <OffersWidget /> */}

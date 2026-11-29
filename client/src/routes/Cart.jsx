@@ -258,7 +258,7 @@ const LuxuryWholesaleCheckout = () => {
 
   if (cart.length === 0 && !success) {
     return (
-      <div className="min-h-screen bg-[#FCFBFA] flex items-center justify-center pt-20 text-black selection:bg-primary-gold selection:text-white">
+      <div className="min-h-screen bg-[#FAF8F4] flex items-center justify-center pt-20 text-black selection:bg-primary-gold selection:text-white">
         <div className="text-center space-y-8 max-w-md px-6">
           <div className="relative w-24 h-24 mx-auto bg-black/[0.03] rounded-full flex items-center justify-center border border-black/[0.05]">
             <ShoppingBag className="text-primary-gold" size={40} strokeWidth={1} />
@@ -277,7 +277,7 @@ const LuxuryWholesaleCheckout = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#FCFBFA] text-black pt-28 pb-24 selection:bg-primary-gold selection:text-white overflow-x-hidden relative">
+    <main className="min-h-screen bg-[#FAF8F4] text-black pt-28 pb-24 selection:bg-primary-gold selection:text-white overflow-x-hidden relative">
       
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -314,7 +314,7 @@ const LuxuryWholesaleCheckout = () => {
                   ].map((step, idx) => (
                     <div key={step.id} className="flex flex-col items-center w-20 sm:w-32">
                       <div 
-                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 relative z-20 bg-[#FCFBFA]
+                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 relative z-20 bg-[#FAF8F4]
                           ${currentStep === step.id ? 'border-primary-gold border-2 shadow-[0_0_20px_rgba(198,167,105,0.2)] scale-110' 
                             : currentStep > step.id ? 'bg-primary-gold border-primary-gold' 
                             : 'border-gray-200'}`}

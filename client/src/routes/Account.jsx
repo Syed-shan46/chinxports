@@ -85,7 +85,7 @@ export default function Account() {
 
   if (loading) {
     return (
-      <main className="bg-[#FCFBFA] min-h-screen pt-32 pb-20 flex items-center justify-center">
+      <main className="bg-[#FAF8F4] min-h-screen pt-32 pb-20 flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary-gold/30 border-t-primary-gold rounded-full animate-spin" />
       </main>
     );
@@ -93,7 +93,7 @@ export default function Account() {
 
   if (!user) {
     return (
-      <main className="bg-[#FCFBFA] min-h-screen pt-28 lg:pt-36 pb-20">
+      <main className="bg-[#FAF8F4] min-h-screen pt-28 lg:pt-36 pb-20">
         <div className="container mx-auto px-4 lg:px-8 max-w-md">
           <div className="text-center space-y-3 mb-10">
             <span className="text-[10px] font-bold uppercase tracking-[0.35em] text-primary-gold">
@@ -118,7 +118,7 @@ export default function Account() {
     : "Active";
 
   return (
-    <main className="bg-[#FCFBFA] min-h-screen pt-28 lg:pt-36 pb-24">
+    <main className="bg-[#FAF8F4] min-h-screen pt-28 lg:pt-36 pb-24">
       <div className="container mx-auto px-4 lg:px-8 max-w-4xl space-y-8">
         {/* Profile Header Card */}
         <div className="bg-white border border-black/[0.04] rounded-[32px] p-8 lg:p-10 shadow-xl space-y-8">

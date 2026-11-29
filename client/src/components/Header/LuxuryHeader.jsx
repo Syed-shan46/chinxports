@@ -56,10 +56,7 @@ const LuxuryHeader = () => {
         }
     }, [searchOpen]);
 
-    const isLightPage = location.pathname === '/' || 
-                       location.pathname.includes('/product') || 
-                       location.pathname.includes('/cart') || 
-                       location.pathname.includes('/store'); 
+    const isLightPage = true; 
     const textColorClass = (isScrolled) ? 'text-matte-black' : (isLightPage ? 'text-matte-black' : 'text-soft-white');
     const logoColorClass = (isScrolled) ? 'text-matte-black' : (isLightPage ? 'text-matte-black' : 'text-soft-white');
 
@@ -81,8 +78,8 @@ const LuxuryHeader = () => {
             <header
                 className={`fixed top-0 left-0 w-full z-[100] transition-all duration-500 ${
                     isScrolled 
-                    ? 'bg-white border-b border-black/[0.05] py-2.5 shadow-sm' 
-                    : 'bg-transparent py-5'
+                    ? 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#171717]/[0.06] py-2.5 shadow-sm' 
+                    : 'bg-[#FAF8F4]/80 backdrop-blur-md border-b border-[#171717]/[0.04] py-3.5 lg:py-4'
                 }`}
             >
                 <div className="px-6 lg:px-16 flex items-center justify-between">

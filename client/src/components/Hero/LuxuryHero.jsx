@@ -14,7 +14,7 @@ const LuxuryHero = ({ onWholesaleClick }) => {
     ];
 
     return (
-        <section className="relative overflow-hidden bg-white min-h-[60vh] lg:min-h-[80vh] flex items-center">
+        <section className="relative overflow-hidden bg-[#FAF8F4] min-h-[60vh] lg:min-h-[80vh] flex items-center">
             {/* Soft Luxury Background */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
                 {/* Gradient Blobs */}
@@ -49,13 +49,12 @@ const LuxuryHero = ({ onWholesaleClick }) => {
                             initial={{ opacity: 0, y: 26 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8, delay: 0.1 }}
-                            className="font-display text-[42px] sm:text-6xl lg:text-7xl xl:text-[88px] leading-[0.95] tracking-tight text-matte-black"
+                            className="font-display text-[44px] sm:text-6xl lg:text-7xl xl:text-[84px] leading-[0.95] tracking-tight text-[#171717]"
                         >
-                            Jewelry Crafted
+                            Elegance
                             <br />
-
-                            <span className="italic font-normal text-primary-gold">
-                                For Modern Brands
+                            <span className="italic font-normal text-[#B69A65]">
+                                That Lasts.
                             </span>
                         </motion.h1>
 
@@ -64,11 +63,9 @@ const LuxuryHero = ({ onWholesaleClick }) => {
                             initial={{ opacity: 0, y: 26 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8, delay: 0.2 }}
-                            className="mt-7 text-base sm:text-lg leading-relaxed text-charcoal/65 max-w-xl"
+                            className="mt-5 text-sm sm:text-lg leading-relaxed text-[#171717]/70 max-w-xl mx-auto lg:mx-0"
                         >
-                            Premium 18K PVD jewelry engineered for retailers,
-                            resellers, and international distributors seeking
-                            elegant craftsmanship with scalable manufacturing.
+                            Premium Anti-Tarnish Jewellery. Wholesale Worldwide.
                         </motion.p>
 
                         {/* Action Buttons */}
@@ -76,25 +73,21 @@ const LuxuryHero = ({ onWholesaleClick }) => {
                             initial={{ opacity: 0, y: 26 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8, delay: 0.25 }}
-                            className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-4"
+                            className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5"
                         >
                             <Link
-                                to="/become-a-distributor"
-                                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-matte-black text-white font-semibold text-xs tracking-[0.2em] uppercase shadow-2xl overflow-hidden hover:bg-[#C6A769] hover:text-black transition-all duration-500 transform hover:-translate-y-0.5 border border-matte-black"
+                                to="/store"
+                                className="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#171717] text-white font-semibold text-xs tracking-[0.2em] uppercase shadow-lg hover:bg-[#B69A65] hover:text-[#171717] transition-all duration-300"
                             >
-                                <Sparkles size={16} className="text-[#C6A769] group-hover:text-black transition-colors" />
-                                <span>Become a Distributor</span>
-                                <span className="text-[9px] bg-[#C6A769]/20 text-[#C6A769] group-hover:bg-black/20 group-hover:text-black px-2.5 py-0.5 rounded-full font-bold transition-colors">
-                                    Min ₹5L
-                                </span>
+                                <span>Explore Collection</span>
                                 <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                             </Link>
 
                             <Link
-                                to="/store"
-                                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full border border-black/10 hover:border-black/30 text-matte-black font-semibold text-xs tracking-[0.2em] uppercase transition-all duration-300 hover:bg-black/5"
+                                to="/become-a-distributor"
+                                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full border border-[#171717]/20 bg-[#FAF8F4]/70 hover:border-[#171717] text-[#171717] font-semibold text-xs tracking-[0.2em] uppercase transition-all duration-300"
                             >
-                                <span>Explore Store</span>
+                                <span>Become a Partner</span>
                             </Link>
                         </motion.div>
 

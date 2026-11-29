@@ -104,10 +104,10 @@ export default function Footer() {
             <ul className="space-y-4">
               {[
                 { l: "Global Shipping", p: "/shipping" },
-                { l: "Customs Support", p: "/shipping" },
-                { l: "Lead Times", p: "/services" },
-                { l: "Factory Origin", p: "/about" },
-                { l: "Supply Chain", p: "/about" }
+                { l: "Wholesale FAQ", p: "/faq" },
+                { l: "Privacy Policy", p: "/privacy-policy" },
+                { l: "Terms & Conditions", p: "/terms" },
+                { l: "About & Origin", p: "/about" }
               ].map((link, idx) => (
                 <li key={idx}>
                   <Link

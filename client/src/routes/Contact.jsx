@@ -1,88 +1,109 @@
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Mail, MessageCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default function Contact() {
-  const contactMethods = [
-    {
-      icon: "bi-whatsapp",
-      title: "WhatsApp",
-      description: "Direct chat with our sourcing experts",
-      action: "Chat Now",
-      link: "https://wa.me/919747758555",
-      color: "text-green-500"
-    },
-    {
-      icon: "bi-telephone",
-      title: "Direct Call",
-      description: "Immediate assistance for urgent orders",
-      action: "Call Now",
-      link: "tel:+8615669528151",
-      color: "text-charcoal"
-    },
-    {
-      icon: "bi-envelope",
-      title: "Email Inquiry",
-      description: "Detailed quotes and partnership proposals",
-      action: "Send Email",
-      link: "mailto:chinaxports012@gmail.com",
-      color: "text-primary-gold"
-    }
-  ];
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.message) return;
+    const subject = encodeURIComponent(`ChinaXports Inquiry from ${form.name}`);
+    const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`);
+    window.location.href = `mailto:chinaxports012@gmail.com?subject=${subject}&body=${body}`;
+    setSent(true);
+  };
 
   return (
-    <main className="bg-white min-h-[80vh] flex flex-col justify-center">
-      <section className="py-24 lg:py-32">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center space-y-16">
-            {/* Header */}
-            <div className="space-y-6">
-              <span className="text-[10px] font-bold tracking-[0.4em] text-primary-gold uppercase">Contact Us</span>
-              <h1 className="font-display text-4xl lg:text-7xl text-deep-black tracking-tight">
-                Let's Build Your <br />
-                <span className="italic font-normal">Global Supply Chain.</span>
-              </h1>
-              <p className="font-body text-charcoal/60 text-sm lg:text-base max-w-xl mx-auto leading-relaxed">
-                Connect with our dedicated team to discuss sourcing, logistics, or wholesale partnerships.
-                We are available 24/7 to bridge your path to excellence.
-              </p>
-            </div>
-
-            {/* Contact Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {contactMethods.map((method, i) => (
-                <a
-                  key={i}
-                  href={method.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group p-10 border border-black/5 bg-off-white hover:bg-white hover:shadow-2xl hover:border-primary-gold/20 transition-all duration-700 rounded-sm text-center space-y-6"
-                >
-                  <div className={`w-16 h-16 flex items-center justify-center rounded-full bg-white shadow-sm mx-auto group-hover:scale-110 transition-transform duration-500`}>
-                    <i className={`bi ${method.icon} text-3xl ${method.color}`}></i>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-bold tracking-widest uppercase text-deep-black">{method.title}</h3>
-                    <p className="text-[11px] text-charcoal/40 font-body leading-relaxed max-w-[150px] mx-auto italic">
-                      {method.description}
-                    </p>
-                  </div>
-                  <div className="pt-4 flex items-center justify-center gap-3">
-                    <span className="text-[10px] font-bold tracking-widest uppercase text-primary-gold">{method.action}</span>
-                    <i className="bi bi-arrow-right text-xs text-primary-gold transition-transform group-hover:translate-x-1"></i>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            {/* Bottom Note */}
-            <div className="pt-12 flex flex-col items-center gap-6">
-              <div className="w-12 h-[1px] bg-black/10"></div>
-              <p className="text-[10px] font-bold tracking-widest uppercase text-black/30">
-                Operating directly from the heart of global manufacturing
-              </p>
-            </div>
-          </div>
+    <main className="bg-[#FAF8F4] text-[#171717] min-h-screen pt-28 lg:pt-36 pb-24">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-xl space-y-10">
+        <div className="space-y-3">
+          <span className="text-[10px] font-bold tracking-[0.35em] text-[#B69A65] uppercase block">
+            Contact Us
+          </span>
+          <h1 className="font-display text-4xl sm:text-5xl text-[#171717] tracking-tight">
+            Let&apos;s Grow <span className="italic font-normal">Together</span>
+          </h1>
+          <p className="text-sm text-[#171717]/65 leading-relaxed">
+            Send us a message and our wholesale desk will get back to you shortly.
+          </p>
         </div>
-      </section>
+
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white border border-[#171717]/[0.06] rounded-[28px] p-6 sm:p-8 shadow-sm space-y-4"
+        >
+          <input
+            type="text"
+            required
+            placeholder="Your Name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            className="w-full bg-[#FAF8F4] border border-[#171717]/10 rounded-xl px-4 py-3.5 text-sm text-[#171717] placeholder:text-[#171717]/40 focus:outline-none focus:border-[#B69A65]"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Business Email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            className="w-full bg-[#FAF8F4] border border-[#171717]/10 rounded-xl px-4 py-3.5 text-sm text-[#171717] placeholder:text-[#171717]/40 focus:outline-none focus:border-[#B69A65]"
+          />
+          <textarea
+            rows={4}
+            required
+            placeholder="Message"
+            value={form.message}
+            onChange={(e) => setForm({ ...form, message: e.target.value })}
+            className="w-full bg-[#FAF8F4] border border-[#171717]/10 rounded-xl px-4 py-3.5 text-sm text-[#171717] placeholder:text-[#171717]/40 focus:outline-none focus:border-[#B69A65]"
+          />
+
+          {sent && (
+            <div className="p-3 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 size={15} />
+              Opening your email client to send the message.
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full h-13 rounded-full bg-[#171717] text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-[#B69A65] hover:text-[#171717] transition-all flex items-center justify-center gap-2"
+          >
+            Send Message
+            <ArrowRight size={14} />
+          </button>
+        </form>
+
+        <div className="space-y-4 pt-2">
+          <a
+            href="https://wa.me/919747758555"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-4 p-4 rounded-2xl bg-[#F0EBE3]/70 border border-[#171717]/[0.05] hover:border-[#B69A65] transition-all"
+          >
+            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#171717]">
+              <MessageCircle size={18} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#171717]">WhatsApp</p>
+              <p className="text-xs text-[#171717]/65">+91 97477 58555</p>
+            </div>
+          </a>
+
+          <a
+            href="mailto:chinaxports012@gmail.com"
+            className="flex items-center gap-4 p-4 rounded-2xl bg-[#F0EBE3]/70 border border-[#171717]/[0.05] hover:border-[#B69A65] transition-all"
+          >
+            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#171717]">
+              <Mail size={18} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#171717]">Email</p>
+              <p className="text-xs text-[#171717]/65">chinaxports012@gmail.com</p>
+            </div>
+          </a>
+        </div>
+      </div>
     </main>
   );
 }

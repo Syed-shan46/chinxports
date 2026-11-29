@@ -96,13 +96,6 @@ export function CartProvider({ children }) {
         ];
       }
     });
-
-    // Trigger Luxury Snackbar
-    setSnackbar({ 
-      show: true, 
-      message: `${quantity} ${quantity === 1 ? 'Unit' : 'Units'} Added to Bag`, 
-      timestamp: Date.now() 
-    });
   };
 
   const confirmReplace = () => {

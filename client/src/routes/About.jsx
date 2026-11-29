@@ -2,7 +2,7 @@ import ShopifyTrustSection from "../components/common/ShopifyTrustSection";
 
 export default function About() {
   return (
-    <main className="bg-white min-h-screen">
+    <main className="bg-[#FAF8F4] text-[#171717] min-h-screen">
       {/* ... (First section) ... */}
       <section className="relative py-24 lg:py-32 overflow-hidden border-b border-black/5">
         <div className="container mx-auto px-4 lg:px-8">
@@ -29,12 +29,12 @@ export default function About() {
             {/* Right side: Manifesto */}
             <div className="w-full lg:w-1/2 space-y-12">
               <div className="space-y-6">
-                <span className="text-[10px] font-bold tracking-[0.4em] text-primary-gold uppercase">Our Philosophy</span>
-                <h1 className="font-display text-4xl lg:text-6xl text-deep-black leading-tight">
-                  Bridging Markets, <br />
-                  <span className="italic font-normal">Delivering Excellence.</span>
+                <span className="text-[10px] font-bold tracking-[0.4em] text-[#B69A65] uppercase">About Us</span>
+                <h1 className="font-display text-4xl lg:text-6xl text-[#171717] leading-tight">
+                  Built Around <br />
+                  <span className="italic font-normal">Lasting Elegance.</span>
                 </h1>
-                <div className="w-20 h-1 bg-primary-gold"></div>
+                <div className="w-16 h-0.5 bg-[#B69A65]"></div>
               </div>
 
               <div className="space-y-6 text-charcoal/70 font-body text-sm lg:text-base leading-relaxed">
@@ -56,15 +56,20 @@ export default function About() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8 border-t border-black/5">
-                <div className="space-y-3">
-                  <h4 className="text-[11px] font-bold tracking-widest uppercase text-deep-black">Wholesale Edge</h4>
-                  <p className="text-[12px] text-charcoal/60 leading-relaxed italic">Competitive pricing through optimized supply chain networks.</p>
+              <div className="grid grid-cols-2 gap-8 pt-8 border-t border-[#171717]/10">
+                <div className="space-y-1">
+                  <p className="font-display text-3xl lg:text-4xl text-[#171717] font-semibold">10K+</p>
+                  <p className="text-xs text-[#171717]/60">Happy Clients</p>
                 </div>
-                <div className="space-y-3">
-                  <h4 className="text-[11px] font-bold tracking-widest uppercase text-deep-black">Quality First</h4>
-                  <p className="text-[12px] text-charcoal/60 leading-relaxed italic">Every shipment undergoes rigorous multi-layer inspection protocols.</p>
+                <div className="space-y-1">
+                  <p className="font-display text-3xl lg:text-4xl text-[#171717] font-semibold">50+</p>
+                  <p className="text-xs text-[#171717]/60">Countries Served</p>
                 </div>
+              </div>
+
+              <div className="pt-2 space-y-1">
+                <h4 className="font-display text-xl text-[#171717]">Our Commitment</h4>
+                <p className="text-xs text-[#171717]/60 tracking-wide">Quality. Trust. Growth.</p>
               </div>
 
               <div className="pt-8">

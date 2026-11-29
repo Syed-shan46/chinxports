@@ -7,15 +7,17 @@ export default {
     theme: {
         extend: {
             colors: {
-                'primary-gold': '#b28e44',
-                'primary-gold-light': '#f4e9cf',
-                'primary-gold-dark': '#8e7136',
-                'deep-black': '#0a0a0b',
-                'soft-black': '#1a1a1c',
-                'charcoal': '#2d2d30',
-                'warm-gray': '#7a766a',
-                'soft-gray': '#f8f8f7',
-                'off-white': '#fafaf9',
+                'primary-gold': '#B69A65',
+                'primary-gold-light': '#F0EBE3',
+                'primary-gold-dark': '#967C4B',
+                'ivory': '#FAF8F4',
+                'cream': '#F0EBE3',
+                'deep-black': '#171717',
+                'soft-black': '#262626',
+                'charcoal': '#171717',
+                'warm-gray': '#6E695F',
+                'soft-gray': '#F0EBE3',
+                'off-white': '#FAF8F4',
                 'pure-white': '#ffffff',
             },
             fontFamily: {

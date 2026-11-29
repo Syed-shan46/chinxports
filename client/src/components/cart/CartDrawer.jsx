@@ -69,33 +69,18 @@ const CartDrawer = () => {
     };
 
     return (
-        <AnimatePresence>
-            {isDrawerOpen && (
-                <>
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setIsDrawerOpen(false)}
-                        className="fixed inset-0 bg-matte-black/60 backdrop-blur-sm z-[100]"
-                    />
+        isDrawerOpen ? (
+            <>
+                <div
+                    onClick={() => setIsDrawerOpen(false)}
+                    className="fixed inset-0 bg-matte-black/60 backdrop-blur-sm z-[100]"
+                />
 
-                    <motion.div
-                        initial={window.innerWidth < 1024 ? { y: '100%' } : { x: '100%' }}
-                        animate={window.innerWidth < 1024 ? { y: '0%' } : { x: '0%' }}
-                        exit={window.innerWidth < 1024 ? { y: '100%' } : { x: '100%' }}
-                        transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                        style={{ willChange: "transform", transform: "translateZ(0)" }}
-                        className={`
-                            fixed z-[101] bg-white flex flex-col shadow-[0_-20px_80px_rgba(0,0,0,0.3)]
-                            ${window.innerWidth < 1024 
-                                ? 'bottom-0 left-0 right-0 h-[85vh] rounded-t-[40px]' 
-                                : 'right-0 top-0 h-full w-[460px] lg:rounded-l-[50px]'
-                            }
-                        `}
-                    >
+                <div
+                    className="fixed right-0 top-0 h-full w-[88vw] max-w-[440px] sm:w-[420px] lg:w-[460px] rounded-l-[28px] lg:rounded-l-[40px] z-[101] bg-[#FAF8F4] flex flex-col shadow-[-20px_0_60px_rgba(23,23,23,0.18)]"
+                >
                         {/* 1. FIXED HEADER */}
-                        <div className="shrink-0 flex items-center justify-between px-10 pt-10 pb-4">
+                        <div className="shrink-0 flex items-center justify-between px-6 sm:px-8 lg:px-10 pt-7 sm:pt-9 pb-4">
                             <div className="flex flex-col">
                                 <h2 className="font-display text-xl text-matte-black italic leading-none">Your <span className="not-italic font-normal opacity-40">Selection</span></h2>
                                 <span className="text-[8px] font-bold uppercase tracking-[0.3em] text-primary-gold mt-2">
@@ -210,11 +195,10 @@ const CartDrawer = () => {
                                 )}
                             </div>
                         )}
-                    </motion.div>
-                </>
-            )}
-            <style dangerouslySetInnerHTML={{ __html: `.no-scrollbar::-webkit-scrollbar { display: none; }` }} />
-        </AnimatePresence>
+                </div>
+                <style dangerouslySetInnerHTML={{ __html: `.no-scrollbar::-webkit-scrollbar { display: none; }` }} />
+            </>
+        ) : null
     );
 };
 
