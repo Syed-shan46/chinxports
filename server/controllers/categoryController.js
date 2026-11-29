@@ -165,6 +165,35 @@ exports.updateSubCategory = async (req, res) => {
   }
 };
 
+exports.deleteMainCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await MainCategory.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ error: "Department not found" });
+    }
+    return res.json({ success: true, message: "Department deleted" });
+  } catch (error) {
+    console.error("Delete Main Category Error:", error);
+    return res.status(500).json({ error: "Server error" });
+  }
+};
+
+exports.deleteSubCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await SubCategory.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ error: "Category not found" });
+    }
+    await MainCategory.updateMany({}, { $pull: { subCategories: id } });
+    return res.json({ success: true, message: "Category deleted" });
+  } catch (error) {
+    console.error("Delete SubCategory Error:", error);
+    return res.status(500).json({ error: "Server error" });
+  }
+};
+
 module.exports.getAllSubCats = async (req, res) => {
   try {
     const subcategories = await SubCategory.find()

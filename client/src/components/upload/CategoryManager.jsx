@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Plus, Upload, Save, CheckCircle2, FolderPlus, Layers } from "lucide-react";
+import { Plus, Upload, Save, CheckCircle2, FolderPlus, Layers, Trash2 } from "lucide-react";
 import { BASE_URL } from "../../config";
 import { getSafeImageUrl } from "../../utils/imageUtils";
 
@@ -148,6 +148,38 @@ export default function CategoryManager() {
       await fetchAll();
     } catch (err) {
       setErrorMsg(err.response?.data?.error || "Failed to update category.");
+    } finally {
+      setSavingId("");
+    }
+  };
+
+  const handleDeleteDept = async (id, name) => {
+    if (!window.confirm(`Delete department "${name}"?`)) return;
+    setSavingId(id);
+    setErrorMsg("");
+
+    try {
+      await axios.delete(`${BASE_URL}/api/categories/main-category/${id}`);
+      flashSuccess("Department deleted.");
+      await fetchAll();
+    } catch (err) {
+      setErrorMsg(err.response?.data?.error || "Failed to delete department.");
+    } finally {
+      setSavingId("");
+    }
+  };
+
+  const handleDeleteCat = async (id, name) => {
+    if (!window.confirm(`Delete category "${name}"?`)) return;
+    setSavingId(id);
+    setErrorMsg("");
+
+    try {
+      await axios.delete(`${BASE_URL}/api/categories/sub-category/${id}`);
+      flashSuccess("Category deleted.");
+      await fetchAll();
+    } catch (err) {
+      setErrorMsg(err.response?.data?.error || "Failed to delete category.");
     } finally {
       setSavingId("");
     }
@@ -315,6 +347,16 @@ export default function CategoryManager() {
                     <Save size={12} />
                     {savingId === dept._id ? "Saving..." : "Save"}
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteDept(dept._id, dept.name)}
+                    disabled={savingId === dept._id}
+                    title="Delete department"
+                    className="p-2 rounded-full border border-red-200 text-red-500 hover:bg-red-50 transition-colors shrink-0 disabled:opacity-50"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               );
             })}
@@ -386,15 +428,27 @@ export default function CategoryManager() {
                     <p className="text-[10px] text-gray-400">Shared across all departments • Click image to change</p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleSaveCat(cat._id)}
-                    disabled={savingId === cat._id}
-                    className="px-4 py-2.5 rounded-full bg-[#171717] text-white text-[10px] font-bold uppercase tracking-widest hover:bg-[#B69A65] hover:text-[#171717] transition-all flex items-center gap-1.5 shrink-0 disabled:opacity-50"
-                  >
-                    <Save size={12} />
-                    {savingId === cat._id ? "Saving..." : "Save"}
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveCat(cat._id)}
+                      disabled={savingId === cat._id}
+                      className="px-4 py-2.5 rounded-full bg-[#171717] text-white text-[10px] font-bold uppercase tracking-widest hover:bg-[#B69A65] hover:text-[#171717] transition-all flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Save size={12} />
+                      {savingId === cat._id ? "Saving..." : "Save"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCat(cat._id, cat.name)}
+                      disabled={savingId === cat._id}
+                      title="Delete category"
+                      className="p-2.5 rounded-full border border-red-200 text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
               );
             })}
