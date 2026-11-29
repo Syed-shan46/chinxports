@@ -9,7 +9,8 @@ const subCategorySchema = new mongoose.Schema(
         mainCategory: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "MainCategory",
-            required: true
+            required: false,
+            default: null
         },
         imageUrl: {
             type: String,

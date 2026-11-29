@@ -5,6 +5,7 @@ import imageCompression from "browser-image-compression";
 import { BASE_URL } from "../config";
 import BulkUploadForm from "../components/upload/BulkUploadForm";
 import BulkEditProducts from "../components/upload/BulkEditProducts";
+import CategoryManager from "../components/upload/CategoryManager";
 
 export default function ProductUpload() {
     const [mode, setMode] = useState("single"); // "single", "bulk", or "edit"
@@ -74,22 +75,20 @@ export default function ProductUpload() {
     }
 
     useEffect(() => {
+        if (mode === "categories") return;
         axios.get(`${BASE_URL}/api/categories/get-maincategories?admin=true`)
             .then(res => {
                 if (res.data.success) {
-                    const categories = (res.data.categories || []).filter(cat => {
-                        const name = cat.name.toLowerCase();
-                        return !name.includes("stainless steel") && !name.includes("xuping");
-                    });
+                    const categories = res.data.categories || [];
                     setMainCategories(categories);
-                    const defaultMain = categories.find(cat => cat.name === "18k pvd gold coated and 316 L") || categories[0];
+                    const defaultMain = categories[0];
                     if (defaultMain && !form.mainCategory) {
                         setForm(prev => ({ ...prev, mainCategory: defaultMain._id }));
                     }
                 }
             })
             .catch(err => console.error(err));
-    }, []);
+    }, [mode]);
 
     useEffect(() => {
         if (form.mainCategory) {
@@ -240,10 +239,10 @@ export default function ProductUpload() {
                     </div>
 
                     {/* Mode Switcher */}
-                    <div className="flex bg-white p-1 rounded-sm border border-black/5 shadow-sm self-center md:self-end">
+                    <div className="flex flex-wrap bg-white p-1 rounded-sm border border-black/5 shadow-sm self-center md:self-end">
                         <button 
                             onClick={() => setMode("single")}
-                            className={`px-6 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
+                            className={`px-5 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
                                 mode === "single" ? 'bg-deep-black text-white shadow-lg' : 'text-charcoal/40 hover:text-charcoal'
                             }`}
                         >
@@ -251,7 +250,7 @@ export default function ProductUpload() {
                         </button>
                         <button 
                             onClick={() => setMode("bulk")}
-                            className={`px-6 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
+                            className={`px-5 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
                                 mode === "bulk" ? 'bg-deep-black text-white shadow-lg' : 'text-charcoal/40 hover:text-charcoal'
                             }`}
                         >
@@ -259,11 +258,19 @@ export default function ProductUpload() {
                         </button>
                         <button 
                             onClick={() => setMode("edit")}
-                            className={`px-6 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
+                            className={`px-5 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
                                 mode === "edit" ? 'bg-deep-black text-white shadow-lg' : 'text-charcoal/40 hover:text-charcoal'
                             }`}
                         >
                             Bulk Edit
+                        </button>
+                        <button 
+                            onClick={() => setMode("categories")}
+                            className={`px-5 py-3 text-[10px] font-bold tracking-widest uppercase transition-all duration-500 rounded-sm ${
+                                mode === "categories" ? 'bg-deep-black text-white shadow-lg' : 'text-charcoal/40 hover:text-charcoal'
+                            }`}
+                        >
+                            Categories & Dept
                         </button>
                     </div>
                 </header>
@@ -385,6 +392,8 @@ export default function ProductUpload() {
                     </form>
                 ) : mode === "bulk" ? (
                     <BulkUploadForm />
+                ) : mode === "categories" ? (
+                    <CategoryManager />
                 ) : (
                     <BulkEditProducts />
                 )}

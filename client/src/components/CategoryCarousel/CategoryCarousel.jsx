@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { BASE_URL } from '../../config';
+import { getSafeImageUrl } from '../../utils/imageUtils';
 
 // Base definitions with static images, but we'll try to match with real IDs
 const categoryDefinitions = [
@@ -21,66 +22,23 @@ const CategoryCarousel = () => {
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const [mainRes, subRes] = await Promise.all([
-                    axios.get(`${BASE_URL}/api/categories/get-maincategories`),
-                    axios.get(`${BASE_URL}/api/categories/get-subcategories`)
-                ]);
+                const subRes = await axios.get(`${BASE_URL}/api/categories/get-subcategories`);
+                const subCats = subRes.data?.subcategories ?? [];
 
-                const apiCats = (mainRes.data?.categories ?? []).filter(c => c._id === '69c36d19eab4f288c1d04248');
-                const subCats = (subRes.data?.subcategories ?? []);
-
-                // Merge API data with our premium images
-                const merged = categoryDefinitions.map(def => {
-                    const targetName = def.name.toLowerCase();
-
-                    // 1. Check for exact or partial subcategory match first
-                    const subMatch = subCats.find(sub => {
-                        const subName = sub.name.toLowerCase().trim();
-                        if (targetName === "rings") {
-                            return subName === "rings" || subName === "ring" || subName === "finger rings" || subName === "finger ring";
-                        }
-                        if (targetName === "earrings") {
-                            return subName === "earrings" || subName === "earring";
-                        }
-                        return subName.includes(targetName) || targetName.includes(subName);
-                    });
-
-                    if (subMatch) {
-                        let mainId = subMatch.mainCategory?._id || subMatch.mainCategory;
-                        let mainIdStr = typeof mainId === 'string' ? mainId : (mainId?._id || "");
-                        if (mainIdStr !== '69c36d19eab4f288c1d04248') {
-                            mainIdStr = '69c36d19eab4f288c1d04248';
-                        }
-                        return {
-                            ...def,
-                            link: `/store?category=${mainIdStr}&sub=${subMatch._id}`
-                        };
-                    }
-
-                    // 2. Check for main category match
-                    const mainMatch = apiCats.find(apiCat =>
-                        apiCat.name.toLowerCase().includes(targetName) ||
-                        targetName.includes(apiCat.name.toLowerCase())
+                if (subCats.length > 0) {
+                    setDynamicCategories(
+                        subCats.map((sub) => ({
+                            name: sub.name.charAt(0).toUpperCase() + sub.name.slice(1),
+                            image: sub.imageUrl ? getSafeImageUrl(sub.imageUrl) : "/images/collections/necklace.png",
+                            link: `/store?sub=${sub._id}`,
+                        }))
                     );
-
-                    if (mainMatch) {
-                        return {
-                            ...def,
-                            link: `/store?category=${mainMatch._id}`
-                        };
-                    }
-
-                    // 3. Fallback to general store
-                    return {
-                        ...def,
-                        link: '/store?category=69c36d19eab4f288c1d04248'
-                    };
-                });
-
-                setDynamicCategories(merged);
+                } else {
+                    setDynamicCategories(categoryDefinitions.map(d => ({ ...d, link: '/store' })));
+                }
             } catch (err) {
                 console.error("Failed to fetch categories for carousel:", err);
-                setDynamicCategories(categoryDefinitions.map(d => ({ ...d, link: '/store?category=69c36d19eab4f288c1d04248' })));
+                setDynamicCategories(categoryDefinitions.map(d => ({ ...d, link: '/store' })));
             } finally {
                 setLoading(false);
             }
