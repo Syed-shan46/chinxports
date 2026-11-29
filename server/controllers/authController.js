@@ -13,6 +13,14 @@ function hashOtp(otp) {
   return crypto.createHash("sha256").update(String(otp)).digest("hex");
 }
 
+function verifyPasswordHash(password, storedHash) {
+  if (!storedHash || !storedHash.includes(":")) return false;
+  const [salt, keyHex] = storedHash.split(":");
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const keyBuf = Buffer.from(keyHex, "hex");
+  return derived.length === keyBuf.length && crypto.timingSafeEqual(derived, keyBuf);
+}
+
 function signUserToken(user) {
   return jwt.sign(
     { userId: user._id, email: user.email },
@@ -319,5 +327,38 @@ exports.getMyOrders = async (req, res) => {
   } catch (err) {
     console.error("getMyOrders error:", err);
     return res.status(500).json({ error: "Failed to load orders" });
+  }
+};
+
+/**
+ * POST /api/auth/password-login
+ * Signs in a user with email & password (used for Razorpay reviewer/test account).
+ */
+exports.passwordLogin = async (req, res) => {
+  try {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const password = String(req.body?.password || "");
+
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user || !verifyPasswordHash(password, user.passwordHash)) {
+      return res.status(401).json({ error: "Invalid email or password" });
+    }
+
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    const token = signUserToken(user);
+    return res.json({
+      success: true,
+      token,
+      user: formatUser(user),
+    });
+  } catch (err) {
+    console.error("passwordLogin error:", err);
+    return res.status(500).json({ error: "Sign-in failed" });
   }
 };

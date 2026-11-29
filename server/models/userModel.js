@@ -39,8 +39,12 @@ const UserSchema = new mongoose.Schema(
     },
     authProvider: {
       type: String,
-      enum: ["email", "google"],
+      enum: ["email", "google", "password"],
       default: "email",
+    },
+    passwordHash: {
+      type: String,
+      default: null,
     },
     isVerified: {
       type: Boolean,

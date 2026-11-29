@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Mail, ShieldCheck, ArrowRight } from "lucide-react";
+import { Mail, ShieldCheck, ArrowRight, Lock } from "lucide-react";
 import { BASE_URL } from "../../config";
 import { useAuth } from "../../context/AuthContext";
 
 export default function AuthCard({ onSuccess }) {
   const { login } = useAuth();
 
-  const [step, setStep] = useState("email"); // "email" | "otp"
+  const [step, setStep] = useState("email"); // "email" | "otp" | "password"
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [isNewUser, setIsNewUser] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -129,6 +130,30 @@ export default function AuthCard({ onSuccess }) {
     }
   };
 
+  const handlePasswordLogin = async (e) => {
+    e.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch(`${BASE_URL}/api/auth/password-login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data?.error || "Invalid email or password");
+      }
+      login(data.token, data.user);
+      onSuccess?.(data.user);
+    } catch (err) {
+      setError(err.message || "Sign-in failed");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="bg-white border border-black/[0.04] rounded-[32px] p-8 shadow-xl space-y-6">
       {step === "email" ? (
@@ -164,6 +189,85 @@ export default function AuthCard({ onSuccess }) {
             {isSubmitting ? "Sending OTP..." : "Send Email OTP"}
             <ArrowRight size={15} />
           </button>
+
+          <div className="text-center pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setStep("password");
+                setError("");
+                setInfo("");
+              }}
+              className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
+            >
+              Sign in with Password
+            </button>
+          </div>
+        </form>
+      ) : step === "password" ? (
+        <form onSubmit={handlePasswordLogin} className="space-y-5">
+          <div className="space-y-2">
+            <label className="text-[9px] font-bold uppercase tracking-widest text-gray-400 ml-1">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="email"
+                required
+                placeholder="you@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-11 pr-4 py-4 text-sm text-black placeholder:text-gray-400 focus:outline-none focus:border-primary-gold/60 focus:bg-white transition-all"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-[9px] font-bold uppercase tracking-widest text-gray-400 ml-1">
+              Password
+            </label>
+            <div className="relative">
+              <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="password"
+                required
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-11 pr-4 py-4 text-sm text-black placeholder:text-gray-400 focus:outline-none focus:border-primary-gold/60 focus:bg-white transition-all"
+              />
+            </div>
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-14 rounded-full bg-black text-white text-[11px] font-bold uppercase tracking-[0.25em] flex items-center justify-center gap-2 hover:bg-primary-gold transition-all disabled:opacity-50"
+          >
+            {isSubmitting ? "Signing In..." : "Sign In with Password"}
+            <ArrowRight size={15} />
+          </button>
+
+          <div className="text-center pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setStep("email");
+                setError("");
+                setPassword("");
+              }}
+              className="text-[10px] font-bold uppercase tracking-widest text-primary-gold hover:text-black transition-colors"
+            >
+              Use Email OTP Instead
+            </button>
+          </div>
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-5">
