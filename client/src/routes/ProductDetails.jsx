@@ -348,12 +348,11 @@ const ProductDetails = () => {
               <div className="grid grid-cols-1 gap-4">
                 <button 
                   onClick={handleAddToCart}
-                  className="group relative h-16 flex items-center justify-center bg-matte-black rounded-full overflow-hidden transition-all hover:bg-[#1F1F1F] hover:shadow-xl"
+                  className="group relative h-14 flex items-center justify-center bg-[#121212] rounded-none overflow-hidden transition-all hover:bg-[#B69A65] hover:text-[#171717] shadow-lg"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary-gold to-champagne-gold opacity-0 group-hover:opacity-10 group-hover:bg-primary-gold duration-500 transition-opacity" />
-                  <span className="relative z-10 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
-                    {isInCart ? "Review Cart Ledger" : "Initialize Purchase Route"}
-                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                  <span className="relative z-10 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.25em] text-white group-hover:text-[#171717]">
+                    {isInCart ? "VIEW IN BAG" : "ADD TO BAG"}
+                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
                   </span>
                 </button>
 

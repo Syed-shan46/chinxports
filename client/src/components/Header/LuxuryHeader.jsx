@@ -56,7 +56,7 @@ const LuxuryHeader = () => {
         }
     }, [searchOpen]);
 
-    const isLightPage = true; 
+    const isLightPage = false; 
     const textColorClass = (isScrolled) ? 'text-matte-black' : (isLightPage ? 'text-matte-black' : 'text-soft-white');
     const logoColorClass = (isScrolled) ? 'text-matte-black' : (isLightPage ? 'text-matte-black' : 'text-soft-white');
 
@@ -78,37 +78,36 @@ const LuxuryHeader = () => {
             <header
                 className={`fixed top-0 left-0 w-full z-[100] transition-all duration-500 ${
                     isScrolled 
-                    ? 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#171717]/[0.06] py-2.5 shadow-sm' 
-                    : 'bg-[#FAF8F4]/80 backdrop-blur-md border-b border-[#171717]/[0.04] py-3.5 lg:py-4'
+                    ? 'bg-[#0F0C09]/95 backdrop-blur-xl border-b border-white/10 py-3 shadow-lg' 
+                    : 'bg-[#0F0C09]/90 backdrop-blur-md border-b border-white/5 py-3.5 lg:py-4'
                 }`}
             >
-                <div className="px-6 lg:px-16 flex items-center justify-between">
-                    {/* Left: Logo */}
-                    <Link to="/" className="relative group flex flex-col items-start">
-                        <span className={`font-display text-base lg:text-[17px] tracking-[0.45em] uppercase font-extrabold transition-all duration-500 ${
-                            isScrolled || isLightPage ? 'text-matte-black' : 'text-soft-white'
-                        }`}>
+                <div className="px-4 sm:px-6 lg:px-16 grid grid-cols-[1fr_auto_1fr] lg:flex items-center justify-between">
+                    {/* Mobile Left: Menu */}
+                    <div className="flex items-center lg:hidden">
+                        <button 
+                            className="text-[#FAF8F4] hover:text-[#C6A769] transition-colors p-1"
+                            onClick={() => setMobileMenuOpen(true)}
+                            aria-label="Open Menu"
+                        >
+                            <Menu size={20} strokeWidth={1.5} />
+                        </button>
+                    </div>
+
+                    {/* Logo (Centered on Mobile, Left on Desktop) */}
+                    <Link to="/" className="relative group flex flex-col items-center lg:items-start justify-self-center">
+                        <span className="font-display text-[13px] sm:text-base lg:text-[18px] tracking-[0.2em] sm:tracking-[0.3em] uppercase font-medium text-[#FAF8F4] transition-all duration-300 group-hover:text-[#C6A769] whitespace-nowrap">
                             CHINAXPORTS
                         </span>
-                        <div className="flex items-center gap-1.5 -mt-0.5">
-                            <div className="w-4 h-[0.5px] bg-primary-gold/40"></div>
-                            <span className="text-[7px] tracking-[0.5em] uppercase font-bold text-primary-gold/80">
-                                Global Wholesale
-                            </span>
-                        </div>
                     </Link>
 
-                    {/* Center: Menu */}
+                    {/* Center: Desktop Menu */}
                     <nav className="hidden xl:flex items-center gap-10">
                         {navLinks.map((link) => {
                             const isActive = location.pathname === link.path.split('?')[0];
-                            let linkClass = isActive 
-                                ? 'text-primary-gold' 
-                                : isScrolled 
-                                    ? 'text-matte-black/70 hover:text-matte-black'
-                                    : isLightPage 
-                                        ? 'text-matte-black/70 hover:text-matte-black'
-                                        : 'text-soft-white/70 hover:text-soft-white';
+                            const linkClass = isActive 
+                                ? 'text-[#C6A769]' 
+                                : 'text-[#FAF8F4]/75 hover:text-[#FAF8F4]';
 
                             return (
                                 <Link 
@@ -117,48 +116,37 @@ const LuxuryHeader = () => {
                                     className={`relative text-[10px] font-bold tracking-[0.25em] uppercase transition-all duration-300 group ${linkClass}`}
                                 >
                                     {link.name}
-                                    <span className={`absolute -bottom-1 left-0 h-[1px] bg-primary-gold transition-all duration-500 ${isActive ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+                                    <span className={`absolute -bottom-1 left-0 h-[1px] bg-[#C6A769] transition-all duration-500 ${isActive ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
                                 </Link>
                             );
                         })}
                     </nav>
 
                     {/* Right: Icons */}
-                    <div className="flex items-center gap-5 lg:gap-7">
-                        <div className="flex items-center gap-4 lg:gap-5">
+                    <div className="flex items-center justify-end gap-3.5 lg:gap-6">
+                        <div className="flex items-center gap-3.5 lg:gap-5">
                             <button 
                                 onClick={() => setSearchOpen(true)}
-                                className={`hover:text-primary-gold transition-all duration-300 ${
-                                    isScrolled || isLightPage ? 'text-matte-black/70' : 'text-soft-white/70'
-                                }`} 
+                                className="text-[#FAF8F4]/85 hover:text-[#C6A769] transition-all duration-300 p-1" 
                                 aria-label="Search"
                             >
-                                <Search size={20} strokeWidth={1.2} />
-                            </button>
-                            <button 
-                                className={`hidden sm:block hover:text-primary-gold transition-all duration-300 ${
-                                    isScrolled || isLightPage ? 'text-matte-black/70' : 'text-soft-white/70'
-                                }`} 
-                                aria-label="Wishlist"
-                            >
-                                <Heart size={20} strokeWidth={1.2} />
+                                <Search size={18} strokeWidth={1.5} />
                             </button>
                             <button 
                                 onClick={() => setIsDrawerOpen(true)}
-                                className={`hover:text-primary-gold transition-all duration-300 relative ${
-                                    isScrolled || isLightPage ? 'text-matte-black/70' : 'text-soft-white/70'
-                                }`}
+                                className="text-[#FAF8F4]/85 hover:text-[#C6A769] transition-all duration-300 relative p-1"
                                 aria-label="Shopping Bag"
                             >
-                                <ShoppingBag size={20} strokeWidth={1.2} />
+                                <ShoppingBag size={18} strokeWidth={1.5} />
                                 {cart.length > 0 && (
-                                    <span className="absolute -top-1.5 -right-1.5 bg-matte-black text-white text-[7px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center shadow-lg border border-white/10">
+                                    <span className="absolute -top-0.5 -right-0.5 bg-[#C6A769] text-[#171717] text-[8px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center shadow-lg">
                                         {cart.length}
                                     </span>
                                 )}
                             </button>
 
-                            {/* Account / Login */}
+                            {/* Account / Login (Desktop Top Bar; Mobile uses Menu & Bottom Nav) */}
+                            <div className="hidden lg:block">
                             {user ? (
                                 <div className="relative" ref={accountMenuRef}>
                                     <button
@@ -255,25 +243,16 @@ const LuxuryHeader = () => {
                                     </span>
                                 </Link>
                             )}
+                            </div>
                         </div>
                         
                         <Link 
                             to="/become-a-distributor"
-                            className="hidden md:flex items-center gap-2 group px-5 py-2 rounded-full border border-black/10 text-matte-black text-[9px] font-bold tracking-widest uppercase hover:bg-matte-black hover:text-white transition-all duration-500"
+                            className="hidden md:flex items-center gap-2 group px-5 py-2 rounded-full border border-white/25 text-[#FAF8F4] text-[9px] font-bold tracking-widest uppercase hover:bg-[#FAF8F4] hover:text-[#171717] transition-all duration-300"
                         >
                             <span>Distributor</span>
                             <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
                         </Link>
-
-                        <button 
-                            className={`lg:hidden transition-colors ${
-                                isScrolled || isLightPage ? 'text-matte-black' : 'text-soft-white'
-                            }`}
-                            onClick={() => setMobileMenuOpen(true)}
-                            aria-label="Open Menu"
-                        >
-                            <Menu size={22} strokeWidth={1.5} />
-                        </button>
                     </div>
                 </div>
             </header>
@@ -345,15 +324,25 @@ const LuxuryHeader = () => {
                 )}
             </AnimatePresence>
 
-            {/* Mobile Menu Overlay */}
+            {/* Mobile Menu Sidebar */}
             <AnimatePresence>
                 {mobileMenuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[110] bg-white flex flex-col"
-                    >
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="fixed inset-0 z-[109] bg-black/50 backdrop-blur-sm"
+                        />
+                        <motion.aside
+                            initial={{ x: '-100%' }}
+                            animate={{ x: '0%' }}
+                            exit={{ x: '-100%' }}
+                            transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                            className="fixed top-0 left-0 bottom-0 w-[86vw] max-w-[360px] z-[110] bg-[#FAF8F4] flex flex-col shadow-2xl overflow-y-auto"
+                        >
                         <div className="px-6 py-6 flex items-center justify-between border-b border-black/5">
                             <Link to="/" className="flex flex-col" onClick={() => setMobileMenuOpen(false)}>
                                 <span className="font-display text-lg tracking-[0.3em] uppercase font-bold text-matte-black">
@@ -445,7 +434,8 @@ const LuxuryHeader = () => {
                                 </Link>
                             </motion.div>
                         </nav>
-                    </motion.div>
+                    </motion.aside>
+                    </>
                 )}
             </AnimatePresence>
         </>

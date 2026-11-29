@@ -90,45 +90,45 @@ const CategoryCarousel = () => {
     }, []);
 
     return (
-        <section className="py-10 md:py-14 bg-[#FAF8F4] overflow-hidden relative">
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
-                {/* Editorial Section Header (Visible on Mobile & Desktop) */}
-                <div className="mb-6 md:mb-10">
-                    <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#171717] tracking-tight leading-tight">
-                        Our Collections
+        <section className="py-12 md:py-16 bg-[#120E0B] text-[#FAF8F4] overflow-hidden relative">
+            <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-16 relative z-10">
+                {/* Editorial Section Header */}
+                <div className="mb-7 md:mb-10">
+                    <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#FAF8F4] tracking-tight leading-tight">
+                        The Collection
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#171717]/60 mt-1">
-                        Timeless pieces for every style.
+                    <p className="text-xs sm:text-sm text-[#FAF8F4]/60 mt-1">
+                        Iconic designs, made to last.
                     </p>
                 </div>
 
-                {/* 2-Column Mobile Grid / 5-Column Desktop Grid */}
+                {/* Stacked Dark Bronze Cards on Mobile / Grid on Desktop */}
                 <div
                     ref={scrollRef}
-                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5"
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"
                 >
                     {dynamicCategories.map((cat, idx) => (
                         <motion.div
                             key={idx}
-                            whileTap={{ scale: 0.97 }}
+                            whileTap={{ scale: 0.98 }}
                             className="group cursor-pointer"
                         >
                             <Link
                                 to={cat.link}
-                                className="block rounded-2xl overflow-hidden bg-[#F0EBE3] border border-[#171717]/[0.06] hover:border-[#B69A65]/50 transition-all duration-500 shadow-sm hover:shadow-lg"
+                                className="flex items-center justify-between rounded-xl overflow-hidden bg-gradient-to-r from-[#1D1610] to-[#140F0B] border border-white/10 hover:border-[#C6A769]/60 transition-all duration-300 h-24 sm:h-28"
                             >
-                                <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-[#F0EBE3]">
+                                <div className="w-28 sm:w-32 h-full shrink-0 overflow-hidden bg-[#1A140E]">
                                     <img
                                         src={cat.image}
                                         alt={cat.name}
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                     />
                                 </div>
-                                <div className="px-3.5 py-3 flex items-center justify-between bg-[#FAF8F4]/90">
-                                    <span className="font-display text-base sm:text-lg font-medium text-[#171717] group-hover:text-[#B69A65] transition-colors">
+                                <div className="flex-1 px-5 flex items-center justify-between">
+                                    <span className="font-display text-xl sm:text-2xl font-normal text-[#FAF8F4] group-hover:text-[#C6A769] transition-colors">
                                         {cat.name}
                                     </span>
-                                    <span className="text-xs text-[#171717]/50 group-hover:text-[#B69A65] group-hover:translate-x-0.5 transition-all">
+                                    <span className="text-sm text-[#FAF8F4]/60 group-hover:text-[#C6A769] group-hover:translate-x-1 transition-all">
                                         →
                                     </span>
                                 </div>

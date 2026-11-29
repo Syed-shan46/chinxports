@@ -77,7 +77,7 @@ async function sendViaResend(to, subject, html) {
   }
 }
 
-async function sendEmail(to, subject, html, attachments = [], text = "") {
+async function sendEmail(to, subject, html, attachments = []) {
   // 1. Prefer HTTPS APIs in production (Render blocks outbound SMTP ports on free instances)
   if (process.env.BREVO_API_KEY && attachments.length === 0) {
     if (await sendViaBrevo(to, subject, html)) return true;
@@ -94,10 +94,8 @@ async function sendEmail(to, subject, html, attachments = [], text = "") {
 
   const mailOptions = {
     from: `"ChinaXports" <${process.env.EMAIL_USER}>`,
-    replyTo: process.env.EMAIL_USER,
     to,
     subject,
-    text: text || html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
     html,
     attachments,
   };

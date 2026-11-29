@@ -85,8 +85,7 @@ exports.sendOtp = async (req, res) => {
       </div>
     `;
 
-    const text = `Your ChinaXports sign-in verification code is: ${otp}. It expires in 10 minutes.`;
-    const sent = await sendEmail(email, "Your ChinaXports Login OTP", html, [], text);
+    const sent = await sendEmail(email, "Your ChinaXports Login OTP", html);
     if (!sent) {
       return res.status(500).json({ error: "Failed to send OTP email. Please try again." });
     }

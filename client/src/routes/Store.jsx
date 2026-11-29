@@ -268,71 +268,35 @@ export default function Store() {
         </nav>
 
         {/* Header Section */}
-        <header className="mb-12 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold tracking-[0.4em] text-primary-gold uppercase">Curated Catalog</span>
-              <h1 className="font-display text-4xl lg:text-5xl text-deep-black leading-tight">
-                Global <span className="italic font-normal">Wholesale</span>
-              </h1>
-            </div>
-
-            {/* Toolbar */}
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setFilterOpen(true)}
-                className="flex items-center gap-3 px-6 py-3 bg-off-white border border-black/5 rounded-sm text-[11px] font-bold tracking-widest uppercase hover:bg-deep-black hover:text-white transition-all duration-500"
-              >
-                <i className="bi bi-funnel text-sm"></i>
-                <span>Filter</span>
-              </button>
-
-              <button
-                onClick={() => setSortOpen(true)}
-                className="flex items-center gap-3 px-6 py-3 bg-off-white border border-black/5 rounded-sm text-[11px] font-bold tracking-widest uppercase hover:bg-deep-black hover:text-white transition-all duration-500"
-              >
-                <i className="bi bi-arrow-down-up text-sm"></i>
-                <span>Sort</span>
-              </button>
-
-              <div className="hidden lg:flex items-center border border-black/5 rounded-sm p-1 ml-2 bg-off-white">
-                <button
-                  onClick={() => setGridColumns(3)}
-                  className={`p-2 rounded-sm transition-all ${gridColumns === 3 ? 'bg-white shadow-sm text-primary-gold' : 'text-charcoal/40 hover:text-charcoal'}`}
-                >
-                  <i className="bi bi-grid-3x3-gap"></i>
-                </button>
-                <button
-                  onClick={() => setGridColumns(4)}
-                  className={`p-2 rounded-sm transition-all ${gridColumns === 4 ? 'bg-white shadow-sm text-primary-gold' : 'text-charcoal/40 hover:text-charcoal'}`}
-                >
-                  <i className="bi bi-grid-fill"></i>
-                </button>
-              </div>
-            </div>
+        <header className="mb-6 space-y-4">
+          <div className="space-y-2">
+            <span className="text-[10px] font-bold tracking-[0.4em] text-primary-gold uppercase">Curated Catalog</span>
+            <h1 className="font-display text-4xl lg:text-5xl text-deep-black leading-tight">
+              Global <span className="italic font-normal">Wholesale</span>
+            </h1>
           </div>
 
           {/* Active Category Display & Stats */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-black/5 animate-fade-in">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-charcoal/40 uppercase tracking-widest italic">Collection Scope:</span>
-              <div className="flex gap-2">
-                <span className="px-3 py-1 bg-off-white text-charcoal text-[10px] font-bold uppercase rounded-full border border-black/5">
-                  Showing <span className="text-primary-gold">{total}</span> High-End Units
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-4 border-t border-black/5 animate-fade-in">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold text-charcoal/40 uppercase tracking-widest italic whitespace-nowrap">Collection Scope:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 bg-[#F0EBE3]/60 text-[#171717] text-[10px] font-bold uppercase rounded-full border border-black/5 whitespace-nowrap">
+                  Showing <span className="text-[#B69A65]">{total}</span> Products
                 </span>
                 {selectedMainCat && (
-                  <span className="px-3 py-1 bg-primary-gold/10 text-primary-gold text-[10px] font-bold uppercase rounded-full border border-primary-gold/10">
+                  <span className="px-3 py-1 bg-[#B69A65]/10 text-[#B69A65] text-[10px] font-bold uppercase rounded-full border border-[#B69A65]/20 whitespace-nowrap">
                     {mainCats.find(c => c._id === selectedMainCat)?.name}
                   </span>
                 )}
                 {selectedSubCat && (
-                  <span className="flex items-center justify-center h-6 px-4 bg-deep-black text-white text-[9px] font-bold uppercase rounded-full shadow-sm">
+                  <span className="inline-flex items-center justify-center px-3.5 py-1 bg-[#171717] text-white text-[10px] font-bold uppercase rounded-full shadow-sm whitespace-nowrap">
                     {subCats.find(c => c._id === selectedSubCat)?.name || "Subcategory"}
                   </span>
                 )}
                 {searchQuery && (
-                  <span className="px-3 py-1 bg-matte-black text-white text-[10px] font-bold uppercase rounded-full flex items-center gap-2 border border-black/5">
-                    <span>Search:</span> <span className="text-[#C6A769] font-medium">"{searchQuery}"</span>
+                  <span className="px-3 py-1 bg-[#171717] text-white text-[10px] font-bold uppercase rounded-full inline-flex items-center gap-1.5 border border-black/5 whitespace-nowrap">
+                    <span>Search:</span> <span className="text-[#B69A65] font-medium">"{searchQuery}"</span>
                   </span>
                 )}
               </div>
@@ -348,6 +312,42 @@ export default function Store() {
             )}
           </div>
         </header>
+
+        {/* Sticky Filter & Sort Toolbar */}
+        <div className="sticky top-[52px] lg:top-[64px] z-30 bg-[#FAF8F4]/95 backdrop-blur-md py-3 -mx-4 px-4 lg:mx-0 lg:px-0 border-y border-[#171717]/[0.06] mb-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setFilterOpen(true)}
+              className="flex items-center gap-2.5 px-5 py-2.5 bg-white border border-[#171717]/10 rounded-sm text-[11px] font-bold tracking-widest uppercase text-[#171717] hover:bg-[#171717] hover:text-white transition-all"
+            >
+              <i className="bi bi-funnel text-sm"></i>
+              <span>Filter</span>
+            </button>
+
+            <button
+              onClick={() => setSortOpen(true)}
+              className="flex items-center gap-2.5 px-5 py-2.5 bg-white border border-[#171717]/10 rounded-sm text-[11px] font-bold tracking-widest uppercase text-[#171717] hover:bg-[#171717] hover:text-white transition-all"
+            >
+              <i className="bi bi-arrow-down-up text-sm"></i>
+              <span>Sort</span>
+            </button>
+          </div>
+
+          <div className="hidden lg:flex items-center border border-black/5 rounded-sm p-1 bg-white">
+            <button
+              onClick={() => setGridColumns(3)}
+              className={`p-2 rounded-sm transition-all ${gridColumns === 3 ? 'bg-[#FAF8F4] shadow-sm text-primary-gold' : 'text-charcoal/40 hover:text-charcoal'}`}
+            >
+              <i className="bi bi-grid-3x3-gap"></i>
+            </button>
+            <button
+              onClick={() => setGridColumns(4)}
+              className={`p-2 rounded-sm transition-all ${gridColumns === 4 ? 'bg-[#FAF8F4] shadow-sm text-primary-gold' : 'text-charcoal/40 hover:text-charcoal'}`}
+            >
+              <i className="bi bi-grid-fill"></i>
+            </button>
+          </div>
+        </div>
 
         {/* Product Grid */}
         <section className="relative">

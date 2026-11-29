@@ -69,25 +69,37 @@ const CartDrawer = () => {
     };
 
     return (
-        isDrawerOpen ? (
-            <>
-                <div
-                    onClick={() => setIsDrawerOpen(false)}
-                    className="fixed inset-0 bg-matte-black/60 backdrop-blur-sm z-[100]"
-                />
+        <AnimatePresence>
+            {isDrawerOpen && (
+                <>
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        onClick={() => setIsDrawerOpen(false)}
+                        className="fixed inset-0 bg-matte-black/60 backdrop-blur-sm z-[100]"
+                    />
 
-                <div
-                    className="fixed right-0 top-0 h-full w-[88vw] max-w-[440px] sm:w-[420px] lg:w-[460px] rounded-l-[28px] lg:rounded-l-[40px] z-[101] bg-[#FAF8F4] flex flex-col shadow-[-20px_0_60px_rgba(23,23,23,0.18)]"
-                >
+                    <motion.div
+                        initial={{ x: '100%' }}
+                        animate={{ x: '0%' }}
+                        exit={{ x: '100%' }}
+                        transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                        style={{ willChange: "transform", transform: "translateZ(0)" }}
+                        className="fixed right-0 top-0 h-full w-[88vw] max-w-[440px] sm:w-[420px] lg:w-[460px] rounded-l-[28px] lg:rounded-l-[40px] z-[101] bg-[#FAF8F4] flex flex-col shadow-[-20px_0_60px_rgba(23,23,23,0.18)]"
+                    >
                         {/* 1. FIXED HEADER */}
-                        <div className="shrink-0 flex items-center justify-between px-6 sm:px-8 lg:px-10 pt-7 sm:pt-9 pb-4">
+                        <div className="shrink-0 flex items-center justify-between px-6 sm:px-8 lg:px-10 pt-7 sm:pt-9 pb-4 border-b border-[#171717]/[0.06]">
                             <div className="flex flex-col">
-                                <h2 className="font-display text-xl text-matte-black italic leading-none">Your <span className="not-italic font-normal opacity-40">Selection</span></h2>
-                                <span className="text-[8px] font-bold uppercase tracking-[0.3em] text-primary-gold mt-2">
-                                    {cart.length} Wholesale Collections
+                                <h2 className="font-display text-2xl text-[#171717] leading-none">
+                                    Your Bag <span className="font-normal text-[#171717]/60">({cart.length})</span>
+                                </h2>
+                                <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#B69A65] mt-2">
+                                    Anti-Tarnish Collection
                                 </span>
                             </div>
-                            <button onClick={() => setIsDrawerOpen(false)} className="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center text-matte-black/40 hover:text-matte-black transition-all">
+                            <button onClick={() => setIsDrawerOpen(false)} className="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center text-[#171717]/50 hover:text-[#171717] transition-all">
                                 <X size={18} />
                             </button>
                         </div>
@@ -178,16 +190,14 @@ const CartDrawer = () => {
 
                         {/* 4. COMPACT STICKY FOOTER */}
                         {cart.length > 0 && (
-                            <div className="px-10 py-5 bg-white border-t border-black/[0.03] space-y-3 shrink-0 shadow-[0_-15px_30px_rgba(0,0,0,0.02)]">
+                            <div className="px-6 sm:px-8 lg:px-10 py-5 bg-[#FAF8F4] border-t border-[#171717]/10 space-y-4 shrink-0">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex flex-col">
-                                        <span className="text-[8px] font-bold uppercase tracking-[0.3em] text-charcoal/30">Wholesale Value</span>
-                                    </div>
-                                    <span className="font-display text-2xl text-matte-black tracking-tight">₹{subtotal.toLocaleString()}</span>
+                                    <span className="text-sm font-medium text-[#171717]/75">Subtotal</span>
+                                    <span className="font-display text-2xl font-semibold text-[#171717] tracking-tight">₹{subtotal.toLocaleString()}</span>
                                 </div>
 
-                                <button onClick={handleCheckout} disabled={!isUnlocked} className={`w-full h-12 rounded-full text-[9px] font-bold uppercase tracking-[0.3em] flex items-center justify-center gap-2 transition-all duration-700 ${isUnlocked ? 'bg-matte-black text-soft-white hover:bg-primary-gold shadow-lg' : 'bg-black/5 text-matte-black/10 border border-black/5 cursor-not-allowed'}`}>
-                                    {isUnlocked ? <><span className="mt-0.5">Secure Checkout</span> <ChevronRight size={12} /></> : <><Lock size={10} /> <span className="mt-0.5">Threshold Not Met</span></>}
+                                <button onClick={handleCheckout} disabled={!isUnlocked} className={`w-full h-14 text-[11px] font-bold uppercase tracking-[0.25em] flex items-center justify-center gap-2 transition-all duration-300 ${isUnlocked ? 'bg-[#121212] text-white hover:bg-[#B69A65] hover:text-[#171717] shadow-lg' : 'bg-black/5 text-matte-black/10 border border-black/5 cursor-not-allowed'}`}>
+                                    {isUnlocked ? <><span>CHECKOUT</span> <ChevronRight size={14} /></> : <><Lock size={12} /> <span>Threshold Not Met</span></>}
                                 </button>
                                 
                                 {!isUnlocked && (
@@ -195,10 +205,11 @@ const CartDrawer = () => {
                                 )}
                             </div>
                         )}
-                </div>
-                <style dangerouslySetInnerHTML={{ __html: `.no-scrollbar::-webkit-scrollbar { display: none; }` }} />
-            </>
-        ) : null
+                    </motion.div>
+                    <style dangerouslySetInnerHTML={{ __html: `.no-scrollbar::-webkit-scrollbar { display: none; }` }} />
+                </>
+            )}
+        </AnimatePresence>
     );
 };
 

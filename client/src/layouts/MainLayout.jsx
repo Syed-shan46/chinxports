@@ -17,7 +17,7 @@ export default function MainLayout({ children }) {
   const shouldAnimate = false;
 
   return (
-    <div className="bg-[#171717] min-h-screen overflow-x-hidden relative">
+    <div className="bg-[#171717] min-h-screen overflow-x-clip relative">
       <LuxuryHeader />
       {/* Optimized Content Wrapper */}
       <motion.div
