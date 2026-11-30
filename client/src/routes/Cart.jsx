@@ -21,7 +21,10 @@ import {
   Plus,
   Minus,
   Smartphone,
-  Bitcoin
+  Bitcoin,
+  Package,
+  QrCode,
+  Target
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
@@ -58,8 +61,8 @@ const LuxuryWholesaleCheckout = () => {
   const fileInputRef = useRef(null);
   const razorpayLaunchedRef = useRef(false);
 
-  // Constraints (temporarily unlocked for Razorpay testing)
-  const MIN_PURCHASE = 0;
+  // Wholesale minimum order target
+  const MIN_PURCHASE = 25000;
   const subtotal = cart.reduce((acc, item) => acc + ((item.price || 0) * (item.quantity || 1)), 0);
   const totalPriceINR = subtotal;
 
@@ -81,17 +84,6 @@ const LuxuryWholesaleCheckout = () => {
       }));
     }
   }, [user]);
-
-  useEffect(() => {
-    if (currentStep === 2 && paymentMethod === "razorpay" && user && !success) {
-      if (!razorpayLaunchedRef.current) {
-        razorpayLaunchedRef.current = true;
-        handleRazorpayPayment();
-      }
-    } else {
-      razorpayLaunchedRef.current = false;
-    }
-  }, [currentStep, paymentMethod, user, success]);
 
 
   const handleFileUpload = (e) => {
@@ -277,7 +269,7 @@ const LuxuryWholesaleCheckout = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF8F4] text-black pt-28 pb-24 selection:bg-primary-gold selection:text-white overflow-x-hidden relative">
+    <main className={`min-h-screen bg-[#FAF8F4] text-black pt-16 sm:pt-20 lg:pt-24 ${currentStep === 1 && !success ? 'pb-28 lg:pb-16' : 'pb-16'} selection:bg-primary-gold selection:text-white overflow-x-hidden relative`}>
       
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -285,174 +277,195 @@ const LuxuryWholesaleCheckout = () => {
         <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] bg-black/[0.01] blur-[120px] rounded-full" />
       </div>
 
-      <div className="relative z-10 container mx-auto px-4 lg:px-8 max-w-[1400px]">
+      <div className="relative z-10 container mx-auto px-3.5 sm:px-6 lg:px-8 max-w-[1200px]">
         
         <AnimatePresence mode="wait">
           {!success ? (
-            <div className="space-y-6 lg:space-y-8">
+            <div className="space-y-4 lg:space-y-6">
               
               {/* ==========================================
-                  UNIFIED CONTINUOUS STEPPER
+                  UNIFIED 3-STEP ICON STEPPER
                   ========================================== */}
-              <div className="max-w-3xl mx-auto relative">
-                <div className="absolute top-5 left-[10%] right-[10%] h-[1px] bg-black/5 z-0 pointer-events-none">
+              <div className="max-w-md mx-auto relative pt-1">
+                <div className="absolute top-5 left-[16%] right-[16%] h-[2px] bg-[#171717]/10 z-0 pointer-events-none">
                   <motion.div 
                     initial={false}
                     animate={{ width: `${(currentStep - 1) * 50}%` }}
-                    transition={{ duration: 0.8, ease: "circOut" }}
-                    className="h-full bg-primary-gold shadow-[0_0_10px_rgba(198,167,105,0.5)] relative"
-                  >
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-1 bg-primary-gold rounded-full shadow-[0_0_8px_rgba(198,167,105,0.5)]" />
-                  </motion.div>
+                    transition={{ duration: 0.6, ease: "circOut" }}
+                    className="h-full bg-[#7C5C3E]"
+                  />
                 </div>
 
                 <div className="flex items-center justify-between relative z-10">
                   {[
-                    { id: 1, label: "Order Review" },
-                    { id: 2, label: "Secure Payment" },
-                    { id: 3, label: "Verification" }
-                  ].map((step, idx) => (
-                    <div key={step.id} className="flex flex-col items-center w-20 sm:w-32">
-                      <div 
-                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 relative z-20 bg-[#FAF8F4]
-                          ${currentStep === step.id ? 'border-primary-gold border-2 shadow-[0_0_20px_rgba(198,167,105,0.2)] scale-110' 
-                            : currentStep > step.id ? 'bg-primary-gold border-primary-gold' 
-                            : 'border-gray-200'}`}
-                      >
-                        {currentStep > step.id ? (
-                          <Check size={16} className="text-white font-bold" />
-                        ) : (
-                          <span className={`text-[11px] font-bold tracking-widest ${currentStep === step.id ? 'text-primary-gold' : 'text-gray-400'}`}>
-                            0{step.id}
-                          </span>
-                        )}
-                        
-                        {currentStep === step.id && (
-                          <span className="absolute inset-[-4px] rounded-full border border-primary-gold/30 animate-ping" style={{ animationDuration: '3s' }}></span>
-                        )}
-                      </div>
-                      
-                      <div className="mt-4 text-center">
-                        <span className={`text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.3em] whitespace-nowrap transition-all duration-500
-                          ${currentStep === step.id ? 'text-black opacity-100' : 'text-gray-400'}`}>
+                    { id: 1, label: "Order Review", icon: <Package size={14} /> },
+                    { id: 2, label: "Payment", icon: <Lock size={14} /> },
+                    { id: 3, label: "Verification", icon: <Check size={14} /> }
+                  ].map((step) => {
+                    const isActive = currentStep === step.id;
+                    const isDone = currentStep > step.id;
+                    return (
+                      <div key={step.id} className="flex flex-col items-center w-24">
+                        <div 
+                          className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-300 relative z-20
+                            ${isActive || isDone
+                              ? 'bg-[#7C5C3E] border-[#7C5C3E] text-white shadow-sm' 
+                              : 'bg-white border-[#171717]/15 text-[#171717]/40'}`}
+                        >
+                          {isDone ? <Check size={14} /> : step.icon}
+                        </div>
+                        <span className={`mt-1.5 text-[10px] font-medium whitespace-nowrap transition-colors
+                          ${isActive || isDone ? 'text-[#171717] font-semibold' : 'text-[#171717]/45'}`}>
                           {step.label}
                         </span>
-                        {currentStep === step.id && (
-                          <motion.div layoutId="stepperLine" className="h-[1px] w-6 bg-primary-gold mx-auto mt-1.5" />
-                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
                 
                 {/* LEFT COLUMN: ACTIVE STEP CONTENT */}
                 <div className="lg:col-span-8">
                   <AnimatePresence mode="wait">
                     {currentStep === 1 && (
                       <motion.div 
-                        key="step1" variants={slideVariants} initial="initial" animate="animate" exit="exit" className="space-y-8"
+                        key="step1" variants={slideVariants} initial="initial" animate="animate" exit="exit" className="space-y-4"
                       >
-                        <div className="space-y-1.5 mt-[-4px]">
-                          <div className="flex items-center gap-2.5">
-                            <div className="h-px w-6 bg-primary-gold/50" />
-                            <span className="text-[9px] font-bold text-primary-gold uppercase tracking-[0.4em]">Wholesale Desk</span>
-                          </div>
-                          <h1 className="font-display text-3xl lg:text-4xl text-black italic">Review <span className="not-italic font-normal">Inventory</span></h1>
+                        <div className="space-y-0.5">
+                          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[#171717] italic">Review <span className="not-italic">Your Order</span></h1>
+                          <p className="text-xs text-[#171717]/60">Double-check your items before payment.</p>
                         </div>
 
-                        <div className="p-6 bg-white border border-black/[0.04] shadow-sm rounded-3xl relative overflow-hidden group">
-                          <div className="absolute top-0 right-0 w-32 h-32 bg-primary-gold/[0.04] blur-[60px] rounded-full" />
-                          <div className="relative space-y-4">
-                            <div className="flex justify-between items-end">
-                              <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-1">Wholesale Target</p>
-                                <h3 className="font-display text-2xl text-black">₹{totalPriceINR.toLocaleString()} <span className="text-gray-300 text-base font-sans">/ ₹{MIN_PURCHASE.toLocaleString()}</span></h3>
+                        {/* Wholesale Target Card */}
+                        <div className="p-3.5 sm:p-4 bg-white border border-[#171717]/[0.06] shadow-sm rounded-2xl space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-[#F0EBE3] text-[#7C5C3E] flex items-center justify-center shrink-0">
+                                <Target size={15} />
                               </div>
-                              {isUnlocked ? (
-                                <div className="flex items-center gap-2 text-green-600 text-[9px] font-bold uppercase tracking-widest">
-                                  <ShieldCheck size={14} />
-                                  Quota Met
-                                </div>
-                              ) : (
-                                <p className="text-[9px] font-bold uppercase tracking-widest text-primary-gold">
-                                  Add ₹{remainingForMoq.toLocaleString()} more
-                                </p>
-                              )}
+                              <div>
+                                <p className="text-[10px] font-semibold text-[#171717]/65">Wholesale Target</p>
+                                <h3 className="text-base font-bold text-[#171717] leading-tight">
+                                  ₹{totalPriceINR.toLocaleString()}{" "}
+                                  <span className="text-[11px] font-normal text-[#171717]/45">/ ₹{MIN_PURCHASE.toLocaleString()}</span>
+                                </h3>
+                              </div>
                             </div>
+                            {isUnlocked ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-green-50 border border-green-200 text-green-700 text-[10px] font-semibold whitespace-nowrap">
+                                <ShieldCheck size={12} />
+                                Quota Met
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-semibold text-[#7C5C3E]">
+                                Add ₹{remainingForMoq.toLocaleString()} more
+                              </span>
+                            )}
+                          </div>
 
-                            <div className="h-2.5 w-full bg-gray-100 rounded-full overflow-hidden relative border border-gray-200/50">
+                          <div className="flex items-center gap-2.5">
+                            <div className="h-1.5 flex-1 bg-[#F0EBE3] rounded-full overflow-hidden">
                               <motion.div 
                                 initial={{ width: 0 }}
                                 animate={{ width: `${progressPercentage}%` }}
-                                transition={{ duration: 1.5, ease: "circOut" }}
-                                className="absolute top-0 left-0 h-full bg-gradient-to-r from-primary-gold to-champagne-gold"
+                                transition={{ duration: 0.8, ease: "circOut" }}
+                                className="h-full bg-[#7C5C3E] rounded-full"
                               />
                             </div>
+                            <span className="text-[10px] font-medium text-[#171717]/60 shrink-0">
+                              {Math.round(progressPercentage)}%
+                            </span>
                           </div>
                         </div>
 
-                        <div className="space-y-4">
-                          {cart.map((item) => (
-                            <motion.div 
-                              layout key={item.productId}
-                              className="bg-white border border-black/[0.03] rounded-2xl p-3 flex items-center gap-4 relative group shadow-sm"
-                            >
-                              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gray-50 border border-black/[0.05] overflow-hidden shrink-0">
-                                <img src={getSafeImageUrl(item.imageUrl)} alt={item.productName} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                              </div>
-                              
-                              <div className="flex-grow space-y-1 min-w-0">
-                                <h3 className="font-display text-lg text-black tracking-tight truncate pr-4">{item.productName}</h3>
-                                <p className="text-[9px] text-gray-400 uppercase tracking-widest font-medium">₹{item.price.toLocaleString()} /unit</p>
-                              </div>
+                        {/* Order Items */}
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <h2 className="text-xs font-bold text-[#171717]">
+                              Order Items <span className="font-normal text-[#171717]/50">({cart.length})</span>
+                            </h2>
+                            <Link to="/store" className="text-[11px] font-medium text-[#7C5C3E] hover:text-[#171717] transition-colors">
+                              + Add More
+                            </Link>
+                          </div>
 
-                              <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 shrink-0">
-                                <div className="flex items-center gap-3 bg-gray-50 border border-gray-100 px-2 rounded-full h-9 sm:h-10 shrink-0">
-                                  <button 
-                                    onClick={() => update(item.productId, Math.max(1, item.quantity - 1))}
-                                    className="w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-black transition-colors"
-                                  >
-                                    <Minus size={12} />
-                                  </button>
-                                  <span className="font-bold text-xs tracking-widest text-black w-6 text-center">{item.quantity}</span>
-                                  <button 
-                                    onClick={() => update(item.productId, item.quantity + 1)}
-                                    className="w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-black transition-colors"
-                                  >
-                                    <Plus size={12} />
-                                  </button>
-                                </div>
-
-                                <div className="text-right min-w-[80px] hidden sm:block">
-                                  <p className="font-display text-lg text-black font-semibold">₹{(item.price * item.quantity).toLocaleString()}</p>
-                                </div>
-                              </div>
-
-                              <button 
-                                onClick={() => removeItem(item.productId)}
-                                className="absolute top-2 right-2 p-1 text-gray-300 hover:text-red-500 transition-colors"
+                          <div className="space-y-2.5">
+                            {cart.map((item) => (
+                              <motion.div 
+                                layout key={item.productId}
+                                className="bg-white border border-[#171717]/[0.06] rounded-2xl p-2.5 flex items-center gap-3 relative shadow-sm"
                               >
-                                <X size={12} />
-                              </button>
-                            </motion.div>
-                          ))}
+                                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#F0EBE3] overflow-hidden shrink-0">
+                                  <img src={getSafeImageUrl(item.imageUrl)} alt={item.productName} className="w-full h-full object-cover" />
+                                </div>
+                                
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="font-display text-sm sm:text-base text-[#171717] truncate pr-4">{item.productName}</h3>
+                                  <p className="text-[11px] text-[#171717]/55 whitespace-nowrap">₹{item.price.toLocaleString()} / Unit</p>
+                                </div>
+
+                                {(() => {
+                                  const step = Number(item.minQty) > 1 ? Number(item.minQty) : 6;
+                                  return (
+                                    <div className="flex items-center gap-1 bg-[#FAF8F4] border border-[#171717]/10 px-1.5 rounded-full h-7 shrink-0">
+                                      <button 
+                                        onClick={() => update(item.productId, Math.max(step, item.quantity - step))}
+                                        className="w-5 h-5 rounded-full flex items-center justify-center text-[#171717]/60 hover:text-[#171717]"
+                                      >
+                                        <Minus size={11} />
+                                      </button>
+                                      <span className="font-semibold text-[11px] text-[#171717] w-5 text-center">{item.quantity}</span>
+                                      <button 
+                                        onClick={() => update(item.productId, item.quantity + step)}
+                                        className="w-5 h-5 rounded-full flex items-center justify-center text-[#171717]/60 hover:text-[#171717]"
+                                      >
+                                        <Plus size={11} />
+                                      </button>
+                                    </div>
+                                  );
+                                })()}
+
+                                <button 
+                                  onClick={() => removeItem(item.productId)}
+                                  aria-label="Remove item"
+                                  className="absolute top-1.5 right-2 p-0.5 text-[#171717]/30 hover:text-red-500 transition-colors"
+                                >
+                                  <X size={12} />
+                                </button>
+                              </motion.div>
+                            ))}
+                          </div>
                         </div>
 
-                        <div className="flex flex-col md:flex-row items-center gap-6 justify-between pt-6 border-t border-gray-100">
-                          <Link to="/store" className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 hover:text-black transition-colors flex items-center gap-2">
-                            <ArrowLeft size={14} /> Keep Shopping
-                          </Link>
+                        {/* Inline Order Summary (Mobile + Tablet) */}
+                        <div className="lg:hidden bg-white border border-[#171717]/[0.06] rounded-2xl p-4 shadow-sm space-y-2">
+                          <h3 className="font-display text-base text-[#171717] font-semibold">Order Summary</h3>
+                          <div className="flex justify-between text-xs text-[#171717]/70">
+                            <span>Subtotal ({cart.reduce((a, b) => a + b.quantity, 0)} Units)</span>
+                            <span className="font-semibold text-[#171717]">₹{totalPriceINR.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between text-xs text-[#171717]/70">
+                            <span>Shipping</span>
+                            <span className="text-[#171717]/50">Complimentary</span>
+                          </div>
+                          <div className="pt-2.5 border-t border-[#171717]/10 flex justify-between items-center">
+                            <span className="text-xs font-bold text-[#171717]">Total <span className="font-normal text-[#171717]/50">(Estimated)</span></span>
+                            <span className="text-lg font-bold text-[#171717]">₹{totalPriceINR.toLocaleString()}</span>
+                          </div>
+                        </div>
+
+                        {/* Desktop Sticky Continue Bar */}
+                        <div className="hidden lg:block sticky bottom-4 z-30 pt-2">
                           <button 
                             onClick={nextStep}
                             disabled={!isUnlocked}
-                            className={`h-16 px-12 rounded-full font-bold uppercase text-[11px] tracking-[0.25em] flex items-center gap-3 transition-all duration-500 shadow-lg
-                              ${isUnlocked ? 'bg-black text-white hover:bg-primary-gold hover:shadow-[0_15px_35px_rgba(198,167,105,0.25)] active:scale-95' : 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'}`}
+                            className={`w-full h-12 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg
+                              ${isUnlocked ? 'bg-[#2C1E14] text-white hover:bg-[#171717] active:scale-[0.99]' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                           >
-                            Continue to Secure Payment
-                            <ArrowRight size={16} />
+                            Continue to Payment
+                            <ArrowRight size={15} />
                           </button>
                         </div>
                       </motion.div>
@@ -482,213 +495,157 @@ const LuxuryWholesaleCheckout = () => {
                             </button>
                           </div>
                         ) : (
-                        <>
-                        <div className="space-y-1.5 mt-[-4px]">
-                          <div className="flex items-center gap-2.5">
-                            <div className="h-px w-6 bg-primary-gold/50" />
-                            <span className="text-[9px] font-bold text-primary-gold uppercase tracking-[0.4em]">Direct Treasury Channel</span>
-                          </div>
-                          <h1 className="font-display text-3xl lg:text-4xl text-black italic">Verified Wholesale <span className="not-italic font-normal">Payment</span></h1>
-                          <p className="text-gray-500 text-xs font-light">Pay instantly via Razorpay or complete bulk settlement via QR transfer.</p>
+                        <div className="space-y-6">
+                        <div className="space-y-1">
+                          <h1 className="font-display text-3xl lg:text-4xl text-[#171717] italic">Choose <span className="not-italic">Payment Method</span></h1>
+                          <p className="text-xs sm:text-sm text-[#171717]/60">Select a secure and convenient payment option.</p>
                         </div>
 
-                        <div className="flex items-center justify-between gap-3 bg-white border border-black/[0.05] rounded-2xl px-4 py-3 max-w-2xl">
-                          <div className="flex items-center gap-3 min-w-0">
-                            {user.avatar ? (
-                              <img src={user.avatar} alt={user.name || "User"} className="w-8 h-8 rounded-full object-cover border border-primary-gold/40 shrink-0" />
-                            ) : (
-                              <span className="w-8 h-8 rounded-full bg-primary-gold/15 text-primary-gold text-xs font-bold flex items-center justify-center shrink-0">
-                                {(user.name || user.email || "U").charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-black truncate">{user.name || "Wholesale Partner"}</p>
-                              <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
-                            </div>
-                          </div>
-                          <Link to="/account" className="text-[10px] font-bold uppercase tracking-widest text-primary-gold hover:text-black shrink-0">
-                            Profile
-                          </Link>
-                        </div>
-
-                        {/* Payment Method Selector */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-                          <button
-                            type="button"
-                            onClick={() => { setPaymentMethod("razorpay"); setPaymentError(""); }}
-                            className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-4 ${
-                              paymentMethod === "razorpay"
-                                ? "bg-white border-primary-gold shadow-lg ring-1 ring-primary-gold/30"
-                                : "bg-white/60 border-black/[0.06] hover:border-black/20"
-                            }`}
-                          >
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                              paymentMethod === "razorpay" ? "bg-primary-gold text-white" : "bg-gray-100 text-gray-500"
-                            }`}>
-                              <CreditCard size={18} />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black">Razorpay Instant</p>
-                                <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-100">Fast</span>
-                              </div>
-                              <p className="text-[11px] text-gray-500 mt-1">UPI, Cards, NetBanking & Wallets</p>
-                            </div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => { setPaymentMethod("qr"); setPaymentError(""); }}
-                            className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-4 ${
-                              paymentMethod === "qr"
-                                ? "bg-white border-primary-gold shadow-lg ring-1 ring-primary-gold/30"
-                                : "bg-white/60 border-black/[0.06] hover:border-black/20"
-                            }`}
-                          >
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                              paymentMethod === "qr" ? "bg-primary-gold text-white" : "bg-gray-100 text-gray-500"
-                            }`}>
-                              <Smartphone size={18} />
-                            </div>
-                            <div>
-                              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black">Manual QR Transfer</p>
-                              <p className="text-[11px] text-gray-500 mt-1">Scan & upload payment screenshot</p>
-                            </div>
-                          </button>
-                        </div>
-
-                        {paymentMethod === "razorpay" ? (
-                          <div className="max-w-xl bg-white border border-black/[0.04] rounded-[32px] p-8 shadow-xl space-y-6">
-                            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-                              <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full border border-green-100 text-[9px] font-bold uppercase tracking-widest">
-                                <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                                Razorpay Gateway Ready
-                              </div>
-                              <ShieldCheck className="text-primary-gold" size={20} />
-                            </div>
-
-                            <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 space-y-4">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">Amount Payable</span>
-                                <span className="font-display text-2xl font-semibold text-black">₹{totalPriceINR.toLocaleString()}</span>
-                              </div>
-                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-gray-200/60">
-                                <div className="bg-white border border-gray-100 rounded-xl p-2.5 text-center">
-                                  <p className="text-[10px] font-bold text-black">UPI / QR</p>
-                                  <p className="text-[9px] text-gray-400">GPay, PhonePe</p>
-                                </div>
-                                <div className="bg-white border border-gray-100 rounded-xl p-2.5 text-center">
-                                  <p className="text-[10px] font-bold text-black">Cards</p>
-                                  <p className="text-[9px] text-gray-400">Visa, Master, RuPay</p>
-                                </div>
-                                <div className="bg-white border border-gray-100 rounded-xl p-2.5 text-center">
-                                  <p className="text-[10px] font-bold text-black">NetBanking</p>
-                                  <p className="text-[9px] text-gray-400">All Major Banks</p>
-                                </div>
-                                <div className="bg-white border border-gray-100 rounded-xl p-2.5 text-center">
-                                  <p className="text-[10px] font-bold text-black">Wallets</p>
-                                  <p className="text-[9px] text-gray-400">Paytm & More</p>
-                                </div>
-                              </div>
-                            </div>
-
-                            <p className="text-xs text-gray-500 leading-relaxed">
-                              Click below to open Razorpay Secure Checkout. You can pay directly via UPI, QR scan, Credit/Debit Card, or NetBanking.
-                            </p>
-
-                            {paymentError && (
-                              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-                                {paymentError}
-                              </div>
-                            )}
-
-                            <div className="flex flex-col items-center gap-4 pt-2">
+                        {/* Payment Method Radio Card */}
+                        <div className="bg-white border border-[#171717]/[0.06] rounded-2xl shadow-sm divide-y divide-[#171717]/[0.06] overflow-hidden">
+                          {[
+                            {
+                              id: "razorpay",
+                              title: "Pay with Razorpay",
+                              subtitle: "UPI, Cards, NetBanking & Wallets",
+                              icon: <CreditCard size={18} className="text-[#1D4ED8]" />,
+                            },
+                            {
+                              id: "bank",
+                              title: "Manual Bank Transfer",
+                              subtitle: "NEFT / RTGS / IMPS • Upload payment proof",
+                              icon: <Building2 size={18} className="text-[#7C5C3E]" />,
+                            },
+                            {
+                              id: "qr",
+                              title: "Pay via QR Code",
+                              subtitle: "Scan and pay • Upload screenshot",
+                              icon: <QrCode size={18} className="text-[#7C5C3E]" />,
+                            },
+                          ].map((opt) => {
+                            const selected = paymentMethod === opt.id;
+                            return (
                               <button
+                                key={opt.id}
                                 type="button"
-                                onClick={handleRazorpayPayment}
-                                disabled={isPayingRazorpay}
-                                className={`group h-16 px-10 rounded-full text-[11px] font-bold uppercase tracking-[0.25em] flex items-center justify-center gap-3 transition-all shadow-xl w-full ${
-                                  isPayingRazorpay
-                                    ? "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed"
-                                    : "bg-black text-white hover:bg-primary-gold active:scale-95"
+                                onClick={() => { setPaymentMethod(opt.id); setPaymentError(""); }}
+                                className={`w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left transition-colors ${
+                                  selected ? "bg-[#FAF8F4]/90" : "hover:bg-[#FAF8F4]/50"
                                 }`}
                               >
-                                {isPayingRazorpay ? (
-                                  <>
-                                    <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                                    Razorpay Gateway Open...
-                                  </>
-                                ) : (
-                                  <>
-                                    Open Razorpay Gateway (₹{totalPriceINR.toLocaleString()})
-                                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                                  </>
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={prevStep}
-                                className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 hover:text-black transition-colors py-2"
-                              >
-                                Back to Review
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="max-w-lg mx-auto w-full">
-                              <div className="bg-white border border-black/[0.03] rounded-[40px] p-8 relative overflow-hidden shadow-[0_30px_60px_-15px_rgba(0,0,0,0.05)] group">
-                                <div className="absolute top-0 right-0 w-40 h-40 bg-primary-gold/[0.03] blur-[80px] rounded-full" />
-                                <div className="relative flex flex-col items-center text-center space-y-6">
-                                  <div className="w-full flex justify-between items-center">
-                                    <div className="flex items-center gap-2 bg-green-50 text-green-600 px-3 py-1.5 rounded-full border border-green-100 text-[9px] font-bold uppercase tracking-widest">
-                                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                                      Secure Line Active
-                                    </div>
-                                    <ShieldCheck className="text-primary-gold" size={20} />
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                  <div className="w-10 h-10 rounded-xl bg-[#F0EBE3]/80 flex items-center justify-center shrink-0">
+                                    {opt.icon}
                                   </div>
-
-                                  <div className="flex flex-col items-center gap-3">
-                                    <div className="aspect-square bg-white p-6 rounded-[32px] border border-gray-100 relative group/qr overflow-hidden shadow-md">
-                                      <img src="/images/web/payment_qr.png" alt="Payment QR" className="w-full h-full object-contain" />
-                                    </div>
-                                    <a 
-                                      href="/images/web/payment_qr.png" 
-                                      download="CHINAXPORTS_Payment_QR.png"
-                                      className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-full transition-all text-[9px] font-bold uppercase tracking-widest text-gray-600 hover:text-black"
-                                    >
-                                      <Upload size={12} className="rotate-180" />
-                                      Download QR
-                                    </a>
-                                  </div>
-
-                                  <div className="w-full space-y-4">
-                                    <div className="pt-2">
-                                      <p className="text-[10px] text-gray-400 uppercase tracking-[0.25em] font-light">Open banking app to scan</p>
-                                    </div>
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-[#171717]">{opt.title}</p>
+                                    <p className="text-xs text-[#171717]/55 truncate">{opt.subtitle}</p>
                                   </div>
                                 </div>
-                              </div>
-                            </div>
+                                <span
+                                  className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+                                    selected
+                                      ? "bg-[#7C5C3E] border-[#7C5C3E] text-white"
+                                      : "border-[#171717]/25 bg-white"
+                                  }`}
+                                >
+                                  {selected && <Check size={12} strokeWidth={3} />}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                            <div className="flex flex-col items-center gap-4 pt-6 border-t border-gray-100 w-full max-w-md mx-auto">
-                              <button 
-                                onClick={nextStep} 
-                                className="group h-16 px-12 rounded-full bg-black text-white text-[11px] font-bold uppercase tracking-[0.25em] flex items-center justify-center gap-3 hover:bg-primary-gold transition-all active:scale-95 shadow-xl w-full"
-                              >
-                                I've Completed Payment
-                                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                              </button>
-                              <button 
-                                onClick={prevStep} 
-                                className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 hover:text-black transition-colors py-2"
-                              >
-                                Back to Review
-                              </button>
-                            </div>
-                          </>
+                        {paymentMethod === "qr" && (
+                          <div className="bg-white border border-[#171717]/[0.06] rounded-2xl p-6 flex flex-col items-center text-center space-y-4 shadow-sm">
+                            <img src="/images/web/payment_qr.png" alt="Payment QR" className="w-48 h-48 object-contain rounded-xl border border-[#171717]/10 p-2 bg-white" />
+                            <a
+                              href="/images/web/payment_qr.png"
+                              download="CHINAXPORTS_Payment_QR.png"
+                              className="text-xs font-semibold text-[#7C5C3E] underline"
+                            >
+                              Download QR Code
+                            </a>
+                          </div>
                         )}
-                        </>
+
+                        {paymentMethod === "bank" && (
+                          <div className="bg-white border border-[#171717]/[0.06] rounded-2xl p-5 space-y-2 text-xs text-[#171717]/75 shadow-sm">
+                            <p className="font-bold text-[#171717]">Direct NEFT / RTGS / IMPS Transfer</p>
+                            <p>Complete your transfer using your banking app, then click below to upload the payment receipt on the Verification step.</p>
+                          </div>
+                        )}
+
+                        {/* Inline Order Summary (Mobile) */}
+                        <div className="lg:hidden bg-white border border-[#171717]/[0.06] rounded-2xl p-5 shadow-sm space-y-3">
+                          <h3 className="font-display text-lg text-[#171717] font-semibold">Order Summary</h3>
+                          <div className="flex justify-between text-xs text-[#171717]/70">
+                            <span>Subtotal ({cart.reduce((a, b) => a + b.quantity, 0)} Units)</span>
+                            <span className="font-semibold text-[#171717]">₹{totalPriceINR.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between text-xs text-[#171717]/70">
+                            <span>Shipping</span>
+                            <span className="text-[#171717]/50">Complimentary</span>
+                          </div>
+                          <div className="pt-3 border-t border-[#171717]/10 flex justify-between items-center">
+                            <span className="text-sm font-bold text-[#171717]">Total <span className="font-normal text-[#171717]/50">(Estimated)</span></span>
+                            <span className="text-xl font-bold text-[#171717]">₹{totalPriceINR.toLocaleString()}</span>
+                          </div>
+                        </div>
+
+                        {paymentError && (
+                          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                            {paymentError}
+                          </div>
+                        )}
+
+                        <div className="space-y-4">
+                          {paymentMethod === "razorpay" ? (
+                            <button
+                              type="button"
+                              onClick={handleRazorpayPayment}
+                              disabled={isPayingRazorpay}
+                              className="w-full h-14 rounded-full bg-[#2C1E14] hover:bg-[#171717] text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg disabled:opacity-50"
+                            >
+                              <Lock size={15} />
+                              <span>
+                                {isPayingRazorpay
+                                  ? "Opening Razorpay..."
+                                  : `Pay ₹${totalPriceINR.toLocaleString()} with Razorpay`}
+                              </span>
+                              <ArrowRight size={15} />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={nextStep}
+                              className="w-full h-14 rounded-full bg-[#2C1E14] hover:bg-[#171717] text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg"
+                            >
+                              <span>I&apos;ve Completed Payment — Continue</span>
+                              <ArrowRight size={15} />
+                            </button>
+                          )}
+
+                          <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-[#171717]/60">
+                            <span className="inline-flex items-center gap-1.5">
+                              <ShieldCheck size={14} className="text-[#7C5C3E]" />
+                              100% Secure Payment
+                            </span>
+                            <span className="text-[#171717]/20">|</span>
+                            <span className="font-semibold tracking-wider text-[#171717]/75">UPI • VISA • Mastercard • RuPay</span>
+                          </div>
+
+                          <div className="text-center">
+                            <button
+                              type="button"
+                              onClick={prevStep}
+                              className="text-[11px] font-semibold text-[#171717]/45 hover:text-[#171717] transition-colors py-1"
+                            >
+                              ← Back to Order Review
+                            </button>
+                          </div>
+                        </div>
+                        </div>
                         )}
                       </motion.div>
                     )}
@@ -989,6 +946,31 @@ const LuxuryWholesaleCheckout = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile & Tablet Fixed Bottom Bar for Step 1 */}
+      {!success && currentStep === 1 && cart.length > 0 && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-md border-t border-[#171717]/10 px-3.5 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(23,23,23,0.08)]">
+          <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] text-[#171717]/55 leading-tight">
+                Total ({cart.reduce((a, b) => a + b.quantity, 0)} Units)
+              </p>
+              <p className="text-base font-bold text-[#171717] leading-tight">
+                ₹{totalPriceINR.toLocaleString()}
+              </p>
+            </div>
+            <button
+              onClick={nextStep}
+              disabled={!isUnlocked}
+              className={`flex-1 max-w-[230px] h-11 px-4 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 transition-all duration-300 shadow-md whitespace-nowrap
+                ${isUnlocked ? 'bg-[#2C1E14] text-white hover:bg-[#171717] active:scale-[0.99]' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+            >
+              Continue to Payment
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       <style dangerouslySetInnerHTML={{ __html: `
         .custom-scrollbar-light::-webkit-scrollbar { width: 3px; }

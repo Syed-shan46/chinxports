@@ -69,7 +69,7 @@ export default function ShopifyProductSlider({
 
     return (
         <section
-            className={`pt-4 pb-8 lg:pt-12 lg:pb-16 transition-all duration-1000 overflow-hidden relative ${dark ? 'bg-matte-black text-white' : 'bg-white text-matte-black'}`}
+            className={`pt-8 pb-8 lg:pt-14 lg:pb-16 transition-all duration-1000 overflow-hidden relative ${dark ? 'bg-[#120E0B] text-[#FAF8F4]' : 'bg-[#FAF8F4] text-[#171717]'}`}
             onMouseEnter={() => setAutoPlay(false)}
             onMouseLeave={() => setAutoPlay(true)}
         >
@@ -135,12 +135,12 @@ export default function ShopifyProductSlider({
                                     key={product._id}
                                     className="min-w-[42%] md:min-w-[320px] snap-start"
                                 >
-                                    <ShopifyProductCard product={product} />
+                                    <ShopifyProductCard product={product} darkTheme={dark} />
                                 </div>
                             ))
                         ) : (
-                            <div className="mx-6 w-full text-center py-24 bg-black/[0.01] rounded-3xl border border-black/[0.03]">
-                                <p className="text-[10px] text-charcoal/20 font-bold tracking-[0.5em] uppercase italic">No items available</p>
+                            <div className={`mx-6 w-full text-center py-24 rounded-3xl border ${dark ? 'bg-white/[0.02] border-white/10' : 'bg-black/[0.01] border-black/[0.03]'}`}>
+                                <p className={`text-[10px] font-bold tracking-[0.5em] uppercase italic ${dark ? 'text-white/40' : 'text-charcoal/20'}`}>No items available</p>
                             </div>
                         )}
 

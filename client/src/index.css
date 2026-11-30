@@ -2,9 +2,10 @@
 
 @theme {
     /* Premium Font Registry */
-    --font-display: "Cormorant Garamond", serif;
-    --font-body: "Outfit", sans-serif;
-    --font-heading: "Inter", sans-serif;
+    --font-display: "Playfair Display", Georgia, serif;
+    --font-body: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-heading: "Plus Jakarta Sans", "Inter", sans-serif;
 
     /* Exclusive Master Palette */
     --color-primary-gold: #B69A65;
@@ -43,10 +44,11 @@
     html {
         background-color: #FAF8F4;
         color: #171717;
+        font-size: 14px;
         scroll-behavior: smooth;
     }
     body {
-        @apply font-body bg-[#FAF8F4] text-[#171717] antialiased tracking-tight;
+        @apply font-body bg-[#FAF8F4] text-[#171717] antialiased;
     }
 }
 

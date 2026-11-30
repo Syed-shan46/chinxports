@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, ArrowRight, ShieldCheck, Globe, Clock, 
@@ -9,6 +10,9 @@ import {
 import { BASE_URL } from '../../config';
 
 export default function B2BOverlaySuite() {
+  const location = useLocation();
+  const isCartRoute = location.pathname.startsWith('/cart');
+
   // Unified states
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
@@ -121,8 +125,8 @@ export default function B2BOverlaySuite() {
         </motion.div>
       </div>
 
-      {/* FEATURE 2: STICKY SUPPORT BUTTON (Fixed Bottom-Right) */}
-      {createPortal(
+      {/* FEATURE 2: STICKY SUPPORT BUTTON (Fixed Bottom-Right, hidden on /cart) */}
+      {!isCartRoute && createPortal(
         <div className="fixed bottom-6 right-6 z-[9998] flex flex-col items-end gap-4 select-none pointer-events-none">
           
           {/* Support Panel Drawer */}

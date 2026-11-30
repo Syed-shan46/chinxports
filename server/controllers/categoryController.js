@@ -1,7 +1,21 @@
 
+const fs = require("fs");
+const path = require("path");
 const Product = require("../models/productModel");
 const MainCategory = require("../models/mainCategoryModel");
 const SubCategory = require("../models/subCategoryModel");
+
+function removeLocalUpload(urlPath) {
+  if (typeof urlPath !== "string" || !urlPath.startsWith("/uploads/")) return;
+  const fullPath = path.join(__dirname, "..", urlPath);
+  if (fs.existsSync(fullPath)) {
+    try {
+      fs.unlinkSync(fullPath);
+    } catch (e) {
+      console.warn("Could not remove upload file:", fullPath, e.message);
+    }
+  }
+}
 
 module.exports.getCategoriesAndCount = async (req, res) => {
   try {
@@ -172,7 +186,11 @@ exports.deleteMainCategory = async (req, res) => {
     if (!deleted) {
       return res.status(404).json({ error: "Department not found" });
     }
-    return res.json({ success: true, message: "Department deleted" });
+    removeLocalUpload(deleted.imageUrl);
+    const deptProducts = await Product.find({ mainCategory: id }).select("imageUrl").lean();
+    deptProducts.forEach((p) => (p.imageUrl || []).forEach(removeLocalUpload));
+    await Product.deleteMany({ mainCategory: id });
+    return res.json({ success: true, message: "Department and its products deleted" });
   } catch (error) {
     console.error("Delete Main Category Error:", error);
     return res.status(500).json({ error: "Server error" });
@@ -186,8 +204,12 @@ exports.deleteSubCategory = async (req, res) => {
     if (!deleted) {
       return res.status(404).json({ error: "Category not found" });
     }
+    removeLocalUpload(deleted.imageUrl);
+    const catProducts = await Product.find({ subCategory: id }).select("imageUrl").lean();
+    catProducts.forEach((p) => (p.imageUrl || []).forEach(removeLocalUpload));
+    await Product.deleteMany({ subCategory: id });
     await MainCategory.updateMany({}, { $pull: { subCategories: id } });
-    return res.json({ success: true, message: "Category deleted" });
+    return res.json({ success: true, message: "Category and its products deleted" });
   } catch (error) {
     console.error("Delete SubCategory Error:", error);
     return res.status(500).json({ error: "Server error" });
@@ -197,7 +219,7 @@ exports.deleteSubCategory = async (req, res) => {
 module.exports.getAllSubCats = async (req, res) => {
   try {
     const subcategories = await SubCategory.find()
-      .sort({ name: 1 })
+      .sort({ updatedAt: -1, createdAt: -1 })
       .populate("mainCategory", "name imageUrl")
       .lean();
 
@@ -218,7 +240,7 @@ module.exports.getAllSubCats = async (req, res) => {
 module.exports.getAllSubCategories = async (req, res) => {
   try {
     const subcategories = await SubCategory.find()
-      .sort({ name: 1 })
+      .sort({ updatedAt: -1, createdAt: -1 })
       .populate("mainCategory", "name")
       .lean();
 
@@ -253,8 +275,8 @@ module.exports.getProductsBySubCategory = async (req, res) => {
 // Get MainCategories with all shared SubCategories included
 exports.getAllMainCategories = async (req, res) => {
   try {
-    const mainCategories = await MainCategory.find().sort({ name: 1 }).lean();
-    const allSubs = await SubCategory.find().sort({ name: 1 }).lean();
+    const mainCategories = await MainCategory.find().sort({ updatedAt: -1, createdAt: -1 }).lean();
+    const allSubs = await SubCategory.find().sort({ updatedAt: -1, createdAt: -1 }).lean();
 
     const subsWithCount = await Promise.all(
       allSubs.map(async (sub) => {

@@ -13,6 +13,7 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
     
     const isInCart = cart.some(item => item.productId === product._id);
     const priceINR = convertToINR(product.price);
+    const moq = Number(product?.minQty) > 1 ? Number(product.minQty) : 6;
 
     // Premium B2B Feature Suite: Deterministic dynamic labeling
     const getDeterministicIndex = (str, max) => {
@@ -38,7 +39,7 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
         e.stopPropagation();
 
         if (!isInCart) {
-            add(product, 1, priceINR);
+            add(product, moq, priceINR);
         }
         setIsDrawerOpen(true);
     };
@@ -115,7 +116,7 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
                           : "Premium Collection"}
                     </span>
                     <span className="text-[7px] font-bold text-primary-gold px-2 py-0.5 border border-primary-gold/20 rounded-full uppercase tracking-widest shrink-0 whitespace-nowrap">
-                        MOQ 1
+                        MOQ {moq}
                     </span>
                 </div>
 
@@ -136,7 +137,7 @@ export default function ShopifyProductCard({ product, darkTheme = false }) {
                             {!product.price ? "Inquiry" : `₹${priceINR.toLocaleString()}`}
                         </span>
                         <span className={`text-[10px] ${darkTheme ? 'text-white/50' : 'text-[#171717]/45'}`}>
-                            (MOQ 1)
+                            (MOQ {moq})
                         </span>
                     </div>
 

@@ -6,11 +6,23 @@ import { convertToINR } from "../utils/priceUtils";
 const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
 
+const getProductMoq = (product) => {
+  const raw = Number(product?.minQty);
+  return raw > 1 ? raw : 6;
+};
+
 export function CartProvider({ children }) {
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem("cart");
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed)
+        ? parsed.map((item) => {
+            const moq = Number(item.minQty) > 1 ? Number(item.minQty) : 6;
+            const qty = Math.max(moq, Number(item.quantity) || moq);
+            return { ...item, minQty: moq, quantity: qty };
+          })
+        : [];
     } catch {
       return [];
     }
@@ -39,7 +51,8 @@ export function CartProvider({ children }) {
           const data = await res.json();
           const product = data.product || data;
           if (product && product.price !== undefined) {
-            return { ...item, price: convertToINR(product.price) };
+            const moq = getProductMoq(product);
+            return { ...item, price: convertToINR(product.price), minQty: moq };
           }
         } catch {
           // keep existing item on network error
@@ -48,7 +61,7 @@ export function CartProvider({ children }) {
       })
     ).then((updatedCart) => {
       if (cancelled) return;
-      const changed = updatedCart.some((u, idx) => u.price !== cart[idx]?.price);
+      const changed = updatedCart.some((u, idx) => u.price !== cart[idx]?.price || u.minQty !== cart[idx]?.minQty);
       if (changed) setCart(updatedCart);
     });
 
@@ -73,12 +86,15 @@ export function CartProvider({ children }) {
     }
 
     // Standard Add Logic
+    const moq = getProductMoq(product);
+    const addQty = Math.max(moq, Number(quantity) || moq);
+
     setCart((prev) => {
       const existing = prev.find((item) => item.productId === product._id);
       if (existing) {
         return prev.map((item) =>
           item.productId === product._id
-            ? { ...item, quantity: item.quantity + quantity, price }
+            ? { ...item, quantity: item.quantity + addQty, price, minQty: moq }
             : item
         );
       } else {
@@ -89,9 +105,9 @@ export function CartProvider({ children }) {
             productName: product.productName,
             imageUrl: product.imageUrl?.[0] || "",
             price: price,
-            quantity: quantity,
+            quantity: addQty,
             mainCategory: productCatId, // Store mapping for logic
-            minQty: 1
+            minQty: moq
           },
         ];
       }
@@ -101,15 +117,17 @@ export function CartProvider({ children }) {
   const confirmReplace = () => {
     if (!pendingItem) return;
     const { product, quantity, price, mainCategory } = pendingItem;
+    const moq = getProductMoq(product);
+    const addQty = Math.max(moq, Number(quantity) || moq);
     // Clear and add new
     setCart([{
       productId: product._id,
       productName: product.productName,
       imageUrl: product.imageUrl?.[0] || "",
       price: price,
-      quantity: quantity,
+      quantity: addQty,
       mainCategory: mainCategory,
-      minQty: 1
+      minQty: moq
     }]);
     setShowReplaceModal(false);
     setPendingItem(null);

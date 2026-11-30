@@ -22,13 +22,14 @@ const ProductDetails = () => {
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState("");
   const [imageIndex, setImageIndex] = useState(0);
-  const [quantity, setQuantity] = useState(12);
+  const [quantity, setQuantity] = useState(6);
   const [similarProducts, setSimilarProducts] = useState([]);
   const [error, setError] = useState(false);
   const [activeTab, setActiveTab] = useState("specs");
   const [isLoaded, setIsLoaded] = useState(false);
 
   const priceINR = product ? convertToINR(product.price) : 0;
+  const moq = Number(product?.minQty) > 1 ? Number(product.minQty) : 6;
   const isInCart = product ? cart.some(item => item.productId === product._id) : false;
 
   const handleAddToCart = () => {
@@ -58,7 +59,7 @@ const ProductDetails = () => {
         setProduct(fullProduct);
         setActiveImage(getSafeImageUrl(productData?.imageUrl));
         setImageIndex(0);
-        setQuantity(1);
+        setQuantity(Number(productData?.minQty) > 1 ? Number(productData.minQty) : 6);
         setTimeout(() => setIsLoaded(true), 100);
 
         // High-End B2B Suite Tracking (Feature 3 & Feature 1 trigger)
@@ -301,7 +302,7 @@ const ProductDetails = () => {
                 </div>
                 <div className="text-right pb-2">
                   <p className="text-[9px] font-bold text-primary-gold uppercase tracking-widest">Min Quantity</p>
-                  <p className="text-lg text-matte-black font-medium tracking-wider">1 pcs</p>
+                  <p className="text-lg text-matte-black font-medium tracking-wider">{moq} pcs</p>
                 </div>
               </div>
 
@@ -326,14 +327,14 @@ const ProductDetails = () => {
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-between p-1.5 bg-black/[0.02] border border-black/[0.05] rounded-full min-w-[150px] h-14">
                   <button 
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    onClick={() => setQuantity(Math.max(moq, quantity - moq))}
                     className="w-11 h-11 rounded-full flex items-center justify-center text-matte-black hover:bg-white hover:shadow-sm transition-all"
                   >
                     <Minus size={16} />
                   </button>
                   <span className="font-bold text-base tracking-widest text-matte-black">{quantity}</span>
                   <button 
-                    onClick={() => setQuantity(quantity + 1)}
+                    onClick={() => setQuantity(quantity + moq)}
                     className="w-11 h-11 rounded-full flex items-center justify-center text-matte-black hover:bg-white hover:shadow-sm transition-all"
                   >
                     <Plus size={16} />

@@ -28,7 +28,7 @@ export default function ProductUpload() {
         productName: "",
         description: "",
         price: "",
-        minQty: 1,
+        minQty: 6,
         tags: "",
         mainCategory: "",
         subCategory: "",

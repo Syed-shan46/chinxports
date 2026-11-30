@@ -34,11 +34,11 @@ const CategoryCarousel = () => {
                         }))
                     );
                 } else {
-                    setDynamicCategories(categoryDefinitions.map(d => ({ ...d, link: '/store' })));
+                    setDynamicCategories([]);
                 }
             } catch (err) {
                 console.error("Failed to fetch categories for carousel:", err);
-                setDynamicCategories(categoryDefinitions.map(d => ({ ...d, link: '/store' })));
+                setDynamicCategories([]);
             } finally {
                 setLoading(false);
             }
@@ -46,6 +46,8 @@ const CategoryCarousel = () => {
 
         fetchCategories();
     }, []);
+
+    if (!loading && dynamicCategories.length === 0) return null;
 
     return (
         <section className="py-12 md:py-16 bg-[#120E0B] text-[#FAF8F4] overflow-hidden relative">

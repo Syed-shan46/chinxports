@@ -45,7 +45,7 @@ module.exports.bulkUpload = async (req, res) => {
                 productName: meta.name || "New Arrival",
                 description: "",
                 price: Number(meta.price) || 0,
-                minQty: 12,
+                minQty: 6,
                 imageUrl: [file.path],
                 mainCategory: itemMainCategory,
                 subCategory: itemSubCategory,

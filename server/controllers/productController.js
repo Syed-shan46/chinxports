@@ -330,7 +330,7 @@ module.exports.uploadProduct = async (req, res) => {
       productName,
       description,
       price,
-      minQty: Number(minQty) || 12,
+      minQty: Number(minQty) || 6,
       tags: tagsArr,
       ceramics: ceramics === "true" || ceramics === true,
       special: special === "true" || special === true,

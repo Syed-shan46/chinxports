@@ -356,7 +356,7 @@ const BulkEditProducts = () => {
                                 <div className="flex gap-2">
                                     <input 
                                         type="number" 
-                                        placeholder="Set global min qty (e.g. 12)"
+                                        placeholder="Set global min qty (e.g. 6)"
                                         className="h-10 px-4 bg-white border border-black/5 rounded-sm text-xs focus:ring-1 focus:ring-primary-gold/20 w-48 font-body"
                                         value={batchMinQty}
                                         onChange={(e) => setBatchMinQty(e.target.value)}
@@ -495,7 +495,7 @@ const BulkEditProducts = () => {
                                             <input
                                                 type="number"
                                                 className="bg-transparent border-none p-0 text-sm font-semibold text-deep-black focus:ring-0 w-24 text-center"
-                                                value={product.minQty || 12}
+                                                value={product.minQty || 6}
                                                 onChange={(e) => updateProductLocal(product._id, 'minQty', e.target.value)}
                                             />
                                         </td>
