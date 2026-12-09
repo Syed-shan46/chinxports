@@ -127,9 +127,9 @@ export default function Footer() {
             <h4 className="text-[10px] font-extrabold tracking-[0.25em] uppercase text-[#C6A769] border-b border-white/5 pb-3 inline-block md:block w-auto md:w-full">Connect Desk</h4>
             <ul className="space-y-5">
               <li>
-                <a href="tel:+8615669528151" className="group flex flex-col items-center md:items-start gap-1">
+                <a href="tel:+919747758555" className="group flex flex-col items-center md:items-start gap-1">
                   <span className="text-[9px] uppercase font-bold text-white/30 tracking-widest">Main Hub Line</span>
-                  <span className="text-xs font-bold text-white/70 group-hover:text-[#C6A769] transition-colors">+86 156 6952 8151</span>
+                  <span className="text-xs font-bold text-white/70 group-hover:text-[#C6A769] transition-colors">+91 97477 58555</span>
                 </a>
               </li>
               <li>
